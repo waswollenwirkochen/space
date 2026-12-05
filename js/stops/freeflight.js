@@ -15,16 +15,14 @@ function describe(info) {
   return parts.join(' · ');
 }
 
-export function freeFlight({ duration = Infinity, startName = null, firstTarget = 'Rigil Kentaurus', fantasy = false } = {}) {
+export function freeFlight({ duration = Infinity, startName = null, firstTarget = 'Rigil Kentaurus', fantasy = false, route = null, closeChance = 0.7, title = 'Freier Sternflug', sub = 'Von Stern zu Stern durch die Sonnenumgebung', notes = [], id = 'free' } = {}) {
   let pilot, closeA, closeB, dust, exposure = 1;
   let legPending = false, flyby = false, flybyStar = -1;
   const rel = new THREE.Vector3();
   const camDir = new THREE.Vector3();
 
   return {
-    id: 'free',
-    title: 'Freier Sternflug',
-    sub: 'Von Stern zu Stern durch die Sonnenumgebung',
+    id, title, sub, notes, ownHud: true,
     fantasy,
     duration,
     bgPos: new THREE.Vector3(),
@@ -42,6 +40,8 @@ export function freeFlight({ duration = Infinity, startName = null, firstTarget 
         if (flyby) { legPending = true; return; }
         ctx.hud.announce(pilot.legs <= 1 ? `Start · ${f.name}` : 'Nächstes Ziel', to.name, describe(to));
       };
+      pilot.closeChance = closeChance;
+      if (route) pilot.route = route.map((n) => pilot.findByName(n)).filter((i) => i >= 0);
       pilot.start(from, firstTarget);
       closeA = createCloseStar();
       closeB = createCloseStar();
@@ -91,15 +91,13 @@ export function freeFlight({ duration = Infinity, startName = null, firstTarget 
       flyby = !!near;
       if (was && !flyby) {
         ctx.hud.release();
-        if (legPending) {
-          legPending = false;
-          ctx.hud.announce('Nächstes Ziel', pilot.to.name, describe(pilot.to));
-        }
+        ctx.hud.announce('Nächstes Ziel', pilot.to.name, describe(pilot.to), legPending ? 14 : 8);
+        legPending = false;
       }
       const shown = near || pilot.to;
       const dShown = Math.max(pilot.pos.distanceTo(shown.pos) - shown.radius, 0);
       ctx.hud.live(`Entfernung ${formatDist(dShown)} · Geschwindigkeit ${formatSpeed(pilot.speed)}`);
-      return t > duration;
+      return t > duration || (pilot.routeFinished && !flyby);
     },
 
     dispose(ctx) {

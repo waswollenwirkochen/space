@@ -13,12 +13,21 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 - **Freier Sternflug:** endlos von Stern zu Stern durch rund 109.000 echte Sterne (HYG-Datenbank), mit nahen Vorbeiflügen.
 - **Schwarze Löcher:** Gaia BH1, Gaia BH3, Cygnus X-1, mit Lichtablenkung per Strahlverfolgung.
 - **Nebel-Expedition:** Helix-, Orion-, Pferdekopf- und Ringnebel an ihren echten Orten am Himmel.
+- **Nachbarsterne:** feste Route durch die nächsten Sterne (Alpha Centauri, Proxima, Barnards Stern, Wolf 359, Sirius, Epsilon Eridani, Tau Ceti …)
+- **Sternhaufen:** Hyaden, mitten durch die Plejaden, Krippe – mit echten 3D-Positionen
+- **Exoplaneten:** nur bestätigte Planeten (Proxima b, TRAPPIST-1, 55 Cancri e, HD 189733 b, 51 Pegasi b). Bahnen und Größen stammen aus Messdaten, das Aussehen ist daraus abgeleitet.
 
 **Fantastisch**
 - **Kosmische Ikonen:** Säulen der Schöpfung, Krebsnebel mit Pulsar, Kosmische Klippen, Schmetterlingsnebel, Katzenaugennebel (volumetrische 3D-Nebel)
 - **Schwarze Löcher:** Akkretionsscheibe, M87* mit Jet, Sagittarius A* mit umlaufenden Sternen, Gezeitenzerriss, Sturz durch den Ereignishorizont
 - **Dark Space:** Dunkelwolke, Bok-Globulen, ein Stern wird geboren, Drift (ruhig, lange Stationen)
 - **Existenzielle Angst:** Erde → Milchstraße → Lokale Gruppe → kosmisches Netz → Bootes-Leere → das Ende der Sterne
+- **Crazy Visuals:** Hyperraum, Pulsar, Magnetar, Sternfresser, WR 140, Galaxienkollision (simuliert)
+- **Galaktisch:** aus der Milchstraße hinaus, Andromeda, Verschmelzung, Milkomeda
+
+## Gästemodus
+
+Im Menü „Gästemodus starten“ wählen. Oben rechts erscheint ein QR-Code, `G` blendet ihn ein und aus. Gäste scannen ihn mit dem Handy und bekommen eine Fernbedienung. Damit stimmen sie alle 75 Sekunden über das nächste Paket ab (3 Vorschläge) und lösen Effekte aus: Lichtblitz und Warp-Schub, pro Gast alle 8 Sekunden. Die Verbindung läuft direkt zwischen den Geräten über WebRTC (PeerJS). Für den Verbindungsaufbau ist Internet nötig.
 
 ## Musik
 
@@ -50,12 +59,11 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 1. ✅ Sternfeld, Autopilot, Vorbeiflüge, PWA
 2. ✅ Modi, Pakete, Warp: Sonnensystem, Kosmische Ikonen, Schwarze Löcher (beide Varianten)
 3. ✅ Nebel-Expedition, Dark Space, Existenzielle Angst, Musikreaktion
-4. Nachbarsterne, Sternhaufen, Exoplaneten (realistisch)
-5. Crazy Visuals, Galaktisch (fantastisch)
-6. Gästemodus: QR-Code, Ziele per Handy abstimmen
+4. ✅ Nachbarsterne, Sternhaufen, Exoplaneten, Crazy Visuals, Galaktisch, Gästemodus
 
 ## Lizenzen
 
 - Sterndaten: [HYG-Datenbank](https://github.com/astronexus/HYG-Database) von David Nash, CC BY-SA 4.0. Die abgeleiteten Dateien in `data/` stehen ebenfalls unter CC BY-SA 4.0.
 - Planetentexturen: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0. Erde (Tag/Nacht) aus den three.js-Beispielen (NASA-Bilddaten).
 - three.js: MIT-Lizenz (`vendor/three-LICENSE`)
+- PeerJS und qrcode-generator: MIT-Lizenz (gebündelt in `vendor/guest-libs.min.js`)

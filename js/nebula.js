@@ -54,6 +54,7 @@ uniform float uTime;
 uniform float uSteps;
 uniform float uBright;
 uniform float uFade;
+uniform vec2 uStarPx;
 in vec3 vLocal;
 out vec4 fragColor;
 
@@ -238,6 +239,77 @@ vec4 sampleNeb(vec3 p) {
   em += vec3(0.6, 0.3, 0.15) * dust * 0.05 * fbm(p * 3.0);
   em += vec3(0.7, 0.35, 0.25) * exp(-max(fil, 0.0) * 14.0) * smoothstep(0.1, -0.02, fil + 0.05) * 0.25 * (0.4 + fbm(p * 2.5));
   em += vec3(0.5, 0.6, 0.9) * exp(-dot(p, p) * 14.0) * 0.25;
+#elif SHAPE == 13
+  // Pulsar: rotierender Leuchtturm mit Magnetfeld, Wind-Torus und Jets
+  float r = max(length(p), 1e-4);
+  float w = uTime * 2.6;
+  vec3 axis = normalize(vec3(sin(0.6) * cos(w), cos(0.6), sin(0.6) * sin(w)));
+  float ca = dot(p, axis) / r;
+  em += vec3(0.6, 0.8, 1.0) * exp(-(1.0 - abs(ca)) * 220.0) * exp(-r * 1.3) * smoothstep(0.02, 0.08, r) * 4.0;
+  vec2 tq = vec2(length(p.xz) - 0.38, p.y * 2.2);
+  em += vec3(0.55, 0.45, 1.0) * exp(-dot(tq, tq) / 0.012) * (0.4 + fbm(p * 4.0 + uTime * 0.08)) * 0.9;
+  em += vec3(0.75, 0.65, 1.0) * exp(-(p.x * p.x + p.z * p.z) / 0.0018) * smoothstep(0.04, 0.2, abs(p.y)) * exp(-abs(p.y) * 1.6) * 1.3;
+  float s2 = max(1.0 - ca * ca, 1e-3);
+  float L = r / s2;
+  float lines = exp(-pow((L - 0.16) / 0.008, 2.0)) + exp(-pow((L - 0.26) / 0.01, 2.0)) + exp(-pow((L - 0.42) / 0.014, 2.0));
+  em += vec3(0.3, 0.9, 1.0) * lines * smoothstep(0.7, 0.03, r) * 0.6;
+  em += vec3(0.25, 0.3, 0.7) * smoothstep(1.0, 0.2, r) * fbm(p * 2.0) * 0.15;
+#elif SHAPE == 14
+  // Magnetar: gewaltige Feldlinien, laufende Pulse, Ausbrüche
+  float r = max(length(p), 1e-4);
+  vec3 axis = normalize(vec3(0.25, 1.0, 0.1));
+  float ca = dot(p, axis) / r;
+  float s2 = max(1.0 - ca * ca, 1e-3);
+  float L = r / s2;
+  float phi = atan(p.z, p.x);
+  float fam = fract(L * 7.0);
+  float line = exp(-pow((fam - 0.5) / 0.05, 2.0)) * smoothstep(0.08, 0.7, L) * smoothstep(0.95, 0.4, r);
+  float pulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(L * 40.0 - uTime * 4.0 + phi * 3.0), 6.0);
+  vec3 c = mix(vec3(1.0, 0.25, 0.85), vec3(0.2, 0.9, 1.0), 0.5 + 0.5 * sin(L * 9.0 + uTime * 0.5));
+  em += c * line * pulse * 1.6;
+  float burst = pow(max(sin(uTime * 0.55), 0.0), 30.0);
+  float sr = fract(uTime * 0.0875) * 1.3;
+  em += vec3(1.0, 0.7, 1.0) * exp(-pow((r - sr) / 0.025, 2.0)) * (1.0 - fract(uTime * 0.0875)) * 1.2;
+  em += vec3(1.0, 0.85, 1.0) * exp(-r * 6.0) * burst * 4.0;
+#elif SHAPE == 15
+  // Sternfresser: Weißer Zwerg saugt einen Roten Riesen aus
+  vec3 G = vec3(-0.5, 0.0, 0.0);
+  vec3 qg = p - G;
+  qg.x *= 1.0 - 0.35 * smoothstep(0.0, 0.32, qg.x);
+  float rg = length(qg);
+  float inside = smoothstep(0.31, 0.29, rg);
+  float mu = sqrt(max(1.0 - rg * rg / 0.09, 0.0));
+  em += vec3(1.0, 0.38, 0.15) * inside * (0.4 + 0.6 * mu) * (0.75 + 0.5 * fbm(qg * 6.0 + uTime * 0.03)) * 60.0;
+  ab += inside * 300.0;
+  em += vec3(1.0, 0.4, 0.15) * exp(-max(rg - 0.3, 0.0) * 18.0) * 0.6;
+  vec3 W = vec3(0.5, 0.0, 0.0);
+  vec3 qw = p - W;
+  float rr = length(qw.xz);
+  float ang = atan(qw.z, qw.x);
+  float disk = exp(-qw.y * qw.y / 0.00025) * smoothstep(0.24, 0.17, rr) * smoothstep(0.01, 0.03, rr);
+  float sp = 0.6 + 0.4 * sin(ang * 3.0 - 1.0 / max(rr, 0.02) * 0.9 + uTime * 3.0);
+  em += mix(vec3(1.0, 0.5, 0.2), vec3(0.8, 0.9, 1.0), smoothstep(0.15, 0.03, rr)) * disk * sp * 4.0;
+  em += vec3(0.9, 0.95, 1.0) * exp(-dot(qw, qw) * 2500.0) * 20.0;
+  // Materiestrom vom Riesen in die Scheibe (quadratische Bézierkurve)
+  vec3 A = vec3(-0.2, 0.0, 0.0), B = vec3(0.25, 0.0, -0.25), C = vec3(0.5, 0.0, -0.2);
+  float dmin = 10.0;
+  for (int i = 0; i <= 12; i++) {
+    float t = float(i) / 12.0;
+    vec3 bp = mix(mix(A, B, t), mix(B, C, t), t);
+    dmin = min(dmin, length(p - bp));
+  }
+  em += vec3(1.0, 0.5, 0.2) * exp(-dmin * dmin / 0.0008) * (0.6 + 0.6 * n3(p * 8.0 - uTime * 0.2)) * 2.0;
+#elif SHAPE == 16
+  // WR 140: ineinander geschachtelte Staubschalen eines Doppelsterns
+  vec3 q = p; q.xy = rot(0.3) * q.xy;
+  float d4 = pow(pow(abs(q.x), 4.0) + pow(abs(q.y), 4.0) + pow(abs(q.z) * 1.4, 4.0), 0.25);
+  float d = mix(length(q), d4, 0.65);
+  float ph = fract(d / 0.12 - uTime * 0.02);
+  float shell = exp(-pow((ph - 0.5) / 0.07, 2.0)) * smoothstep(1.0, 0.15, d) * smoothstep(0.03, 0.1, d);
+  float clump = 0.45 + 0.9 * fbm(q * 5.0);
+  float lopsided = 0.6 + 0.4 * smoothstep(-0.5, 0.6, q.x + q.y);
+  em += vec3(1.0, 0.55, 0.3) * shell * clump * lopsided * 1.4;
+  ab = shell * 0.6;
 #endif
   // weicher Rand, damit die Würfelkanten nie sichtbar werden
   vec3 ap = abs(p);
@@ -275,6 +347,21 @@ void main() {
   float pulse = STAR_PULSE > 0.5 ? 0.55 + 0.45 * pow(0.5 + 0.5 * sin(uTime * 7.0), 4.0) : 1.0;
   col += STAR_COLOR * (exp(-dmin * dmin * 9000.0) * 6.0 + exp(-dmin * 60.0) * 0.5) * pulse * (tc > 0.0 ? 1.0 : 0.0) * max(T, 0.15);
 #endif
+#if STAR && SPIKES
+  {
+    vec2 sc = gl_FragCoord.xy - uStarPx;
+    float sd = length(sc);
+    float sp6 = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float a = float(i) * 1.0472 + 0.52;
+      vec2 dir = vec2(cos(a), sin(a));
+      float along = abs(dot(sc, dir));
+      float across = abs(dot(sc, vec2(-dir.y, dir.x)));
+      sp6 += exp(-across / 1.2) * exp(-along / 140.0);
+    }
+    col += STAR_COLOR * sp6 * 0.9 * step(0.0, uStarPx.x);
+  }
+#endif
   col *= uBright;
   col = 1.0 - exp(-col);
   // vormultipliziertes Alpha: Staub verdeckt die Sterne dahinter
@@ -282,9 +369,9 @@ void main() {
 }
 `;
 
-export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12 };
+export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12, pulsar: 13, magnetar: 14, binary: 15, wr140: 16 };
 
-export function createNebula(shape, { star = null, starPulse = false, bright = 1 } = {}) {
+export function createNebula(shape, { star = null, starPulse = false, bright = 1, spikes = false } = {}) {
   const mat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: vertex,
@@ -293,6 +380,7 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
       SHAPE: SHAPES[shape],
       STAR: star ? 1 : 0,
       STAR_PULSE: starPulse ? '1.0' : '0.0',
+      SPIKES: spikes ? 1 : 0,
       STAR_COLOR: star ? `vec3(${star.map((x) => x.toFixed(3)).join(',')})` : 'vec3(0.0)',
     },
     uniforms: {
@@ -302,6 +390,7 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
       uSteps: { value: 72 },
       uBright: { value: bright },
       uFade: { value: 1 },
+      uStarPx: { value: new THREE.Vector2(-1, -1) },
     },
     side: THREE.BackSide,
     blending: THREE.CustomBlending,
@@ -319,7 +408,12 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
   const baseBright = bright;
   return {
     mesh,
-    update(camera, time, steps, boost = 1) {
+    update(camera, time, steps, boost = 1, view = null) {
+      if (spikes && view) {
+        const v = mesh.position.clone().project(camera);
+        const behind = mesh.position.clone().applyMatrix4(camera.matrixWorldInverse).z > 0;
+        mat.uniforms.uStarPx.value.set(behind ? -1e5 : (v.x * 0.5 + 0.5) * view[0], (v.y * 0.5 + 0.5) * view[1]);
+      }
       mat.uniforms.uBright.value = baseBright * boost;
       mesh.updateMatrixWorld();
       inv.copy(mesh.matrixWorld).invert();

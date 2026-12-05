@@ -57,6 +57,11 @@
         </select>
         <span id="music-status" class="music-status"></span>
       </div>
+      <div class="music-row">
+        <span class="music-label">Gäste</span>
+        <button id="guest-toggle">Gästemodus starten</button>
+        <span id="guest-status" class="music-status"></span>
+      </div>
 
       <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
 
@@ -100,7 +105,7 @@
           </label>
         </div>
         <p class="keys"><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächste Station ·
-           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü</p>
+           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü · <kbd>G</kbd> QR-Code ein/aus</p>
       </details>
 
       <p class="credits">
@@ -111,6 +116,10 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module">
+    // Gäste (Handy) bekommen die Fernbedienung, alle anderen die Reise
+    const guest = new URLSearchParams(location.search).get('guest');
+    import(guest ? './js/guest-remote.js' : './js/main.js');
+  </script>
 </body>
 </html>

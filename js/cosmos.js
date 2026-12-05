@@ -41,7 +41,7 @@ void main() {
 }
 `;
 
-function makePoints(pos, col, size) {
+export function makePoints(pos, col, size) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));

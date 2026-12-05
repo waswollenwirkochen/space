@@ -3,8 +3,9 @@ import { loadStars, createStarfield } from './starfield.js';
 import { createSky } from './milkyway.js';
 import { createWarp } from './warp.js';
 import { loadSettings, saveSettings, TEMPO } from './settings.js';
-import { PACKAGES, packageById, mixPackage, packageSequence } from './packages.js';
+import { PACKAGES, packageById, mixPackage, packageSequence, available } from './packages.js';
 import { createMusic } from './music.js';
+import { createGuestHost } from './guest-host.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -113,6 +114,7 @@ let current = null;     // { stop, item, group, t, notesShown }
 let warpT = -1;         // >= 0 während eines Warps
 let pendingSwap = false;
 let currentPkg = null;
+let guestFx = 0;
 
 function makeCtx() {
   return {
@@ -120,9 +122,10 @@ function makeCtx() {
     group: null,
     get starUniforms() { return starfield.material.uniforms; },
     get viewH() { return renderer.domElement.height; },
+    get viewW() { return renderer.domElement.width; },
     get time() { return now; },
     hud, note,
-    speedTweak: () => speedTweak * music.state.speed,
+    speedTweak: () => speedTweak * music.state.speed * (now < fxBoostUntil ? 2.2 : 1),
     music: music.state,
     px: () => pxRatio,
     steps: () => Math.round(40 + 56 * qualityScale),
@@ -144,7 +147,7 @@ function startStop(item) {
   const stop = item.factory();
   stop.init(ctx);
   current = { stop, item, group, t: 0, notesShown: 0 };
-  if (!stop.id.startsWith('free')) {
+  if (!stop.ownHud) {
     const phase = item.total > 1 ? `${item.pkg.name} · ${item.index + 1}/${item.total}` : item.pkg.name;
     hud.announce(phase, stop.title, stop.sub);
   }
@@ -173,13 +176,13 @@ function nextStop() {
 function updateJourney(dt) {
   if (!current) return;
   const st = current.stop;
-  const scaled = dt * (st.id.startsWith('free') ? 1 : TEMPO[settings.tempo] * speedTweak * music.state.speed);
+  const scaled = dt * (st.ownHud ? 1 : TEMPO[settings.tempo] * speedTweak * music.state.speed * (now < fxBoostUntil ? 2.2 : 1));
   current.t += scaled;
   const done = st.update(scaled, current.t, ctx);
   // Erinnerungstexte
   const notes = st.notes || [];
   const dur = st.duration === Infinity ? 1e9 : st.duration;
-  const due = [Math.min(18, dur * 0.25), dur * 0.62];
+  const due = st.duration === Infinity ? [18, 110] : [Math.min(18, dur * 0.25), dur * 0.62];
   if (current.notesShown < Math.min(notes.length, 2) && current.t > due[current.notesShown]) {
     note(notes[current.notesShown]);
     current.notesShown++;
@@ -253,7 +256,7 @@ function applySettings() {
   if (starfield) starfield.material.uniforms.uSpikes.value = settings.spikes === 'on' ? 1 : 0;
 }
 
-document.querySelectorAll('.music-row button').forEach((b) => b.addEventListener('click', async () => {
+document.querySelectorAll('.music-row button[data-src]').forEach((b) => b.addEventListener('click', async () => {
   const status = $('#music-status');
   try {
     status.textContent = 'verbinde …';
@@ -264,6 +267,41 @@ document.querySelectorAll('.music-row button').forEach((b) => b.addEventListener
     status.textContent = b.dataset.src === 'mic' ? 'Kein Zugriff aufs Mikrofon' : 'Kein Ton geteilt – beim Teilen „Systemaudio teilen“ anhaken';
   }
 }));
+
+// --- Gästemodus ------------------------------------------------------------------
+let fxBoostUntil = 0;
+const guests = createGuestHost({
+  getNow: () => now,
+  getOptions() {
+    const pool = available().filter((p) => !p.endless && p !== currentPkg);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, 3).map((p) => ({ id: p.id, name: p.name, mode: p.mode }));
+  },
+  getStatus: () => ({ stop: current?.stop.title || '', pkg: currentPkg?.name || '' }),
+  onWinner(id, n) {
+    const pkg = packageById(id);
+    if (!pkg) return;
+    note(`Die Gäste haben abgestimmt: ${pkg.name}`);
+    playPackage(pkg);
+  },
+  onFx(kind) {
+    if (kind === 'flash') guestPulse = 1;
+    if (kind === 'warp') { guestPulse = 0.8; fxBoostUntil = now + 8; }
+  },
+});
+let guestPulse = 0;
+$('#guest-toggle').addEventListener('click', async () => {
+  const st = $('#guest-status');
+  if (guests.active) { guests.stop(); st.textContent = ''; $('#guest-toggle').textContent = 'Gästemodus starten'; return; }
+  st.textContent = 'starte …';
+  try {
+    await guests.start();
+    st.textContent = '● QR-Code wird oben rechts angezeigt';
+    $('#guest-toggle').textContent = 'Gästemodus beenden';
+  } catch {
+    st.textContent = 'Keine Verbindung zum Vermittlungsserver (Internet nötig)';
+  }
+});
 
 async function fullscreen() {
   try {
@@ -310,6 +348,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === '+' || k === '=') act('faster');
   else if (k === '-') act('slower');
   else if ((k === 'm' || k === 'escape') && started) act('menu');
+  else if (k === 'g') guests.toggleCard();
 });
 
 let controlsTimer = 0;
@@ -349,6 +388,8 @@ function frame(tms) {
   now += dtReal;
   autoQuality(dtReal);
   music.update(dtReal, MUSIC_LEVEL[settings.music] || 0, now);
+  guestPulse = Math.max(0, guestPulse - dtReal * 1.5);
+  guestFx = guestPulse * guestPulse * 0.6;
   renderer.clear();
   if (!current) { renderer.render(bgScene, bgCam); return; }
 
@@ -378,7 +419,7 @@ function frame(tms) {
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); bgCam.fov = fov; bgCam.updateProjectionMatrix(); }
   if (!st.hideBg) renderer.render(bgScene, bgCam);
   renderer.render(fgScene, camera);
-  const flash = Math.max(k, music.state.flash);
+  const flash = Math.max(k, music.state.flash, st.warp ?? 0, guestFx);
   if (flash > 0.001) {
     warp.set(flash, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
     renderer.render(warp.scene, warp.cam);

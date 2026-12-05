@@ -20,11 +20,11 @@ function curve(k, a, b, c) {
 }
 
 // ---------------------------------------------------------------- Nebel
-function nebulaStop({ shape, title, sub, notes, ra, dec, pc, bgPos = null, duration = 75, path, star, starPulse, bright = 1, stars = 260, spread = [1.6, 1.4, 1.6], starColors, rotate = [0, 0, 0], skyIntensity, exposure = 0.6, extraStars = null }) {
+function nebulaStop({ shape, title, sub, notes, ra, dec, pc, bgPos = null, duration = 75, path, star, starPulse, bright = 1, stars = 260, spread = [1.6, 1.4, 1.6], starColors, rotate = [0, 0, 0], skyIntensity, exposure = 0.6, extraStars = null, spikes = false, id = null }) {
   let neb, cluster;
   const cam = new V();
   return {
-    id: `neb-${shape}`, title, sub, notes, duration,
+    id: id || `neb-${shape}`, title, sub, notes, duration,
     bgPos: bgPos || bgToward(ra, dec, pc),
     exposure, skyIntensity,
     init(ctx) {
@@ -34,7 +34,7 @@ function nebulaStop({ shape, title, sub, notes, ra, dec, pc, bgPos = null, durat
         ex.material.uniforms.uPx.value = ctx.px();
         ctx.group.add(ex);
       }
-      neb = createNebula(shape, { star, starPulse, bright });
+      neb = createNebula(shape, { star, starPulse, bright, spikes });
       neb.mesh.rotation.set(...rotate);
       ctx.group.add(neb.mesh);
       cluster = createClusterStars(stars, spread, shape.length * 977, starColors);
@@ -50,7 +50,7 @@ function nebulaStop({ shape, title, sub, notes, ra, dec, pc, bgPos = null, durat
       const q = lookQuat(cam, target, new V(0, 1, 0));
       if (t < 0.05) ctx.camera.quaternion.copy(q); else ctx.camera.quaternion.slerp(q, 1 - Math.exp(-2 * dt));
       ctx.camera.updateMatrixWorld();
-      neb.update(ctx.camera, ctx.time, ctx.steps(), ctx.music ? 1 + ctx.music.glow : 1);
+      neb.update(ctx.camera, ctx.time, ctx.steps(), ctx.music ? 1 + ctx.music.glow : 1, [ctx.viewW, ctx.viewH]);
       cluster.material.uniforms.uPx.value = ctx.px();
       return t > duration;
     },

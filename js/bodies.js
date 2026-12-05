@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { GLSL_NOISE } from './noise.js';
 
 // Planeten, Monde, Ringe – mit einfacher, aber stimmiger Beleuchtung durch die Sonne.
 
@@ -18,8 +19,10 @@ const planetVertex = /* glsl */ `
 out vec3 vN;
 out vec3 vW;
 out vec2 vUv;
+out vec3 vObj;
 void main() {
   vUv = uv;
+  vObj = normal;
   vN = normalize(mat3(modelMatrix) * normal);
   vec4 w = modelMatrix * vec4(position, 1.0);
   vW = w.xyz;
@@ -47,15 +50,42 @@ uniform vec2 uRingR;
 uniform sampler2D uRing;
 uniform float uHasRing;
 uniform vec3 uCenter;
+uniform float uProc;     // 0 = Textur, 1 = Gestein, 2 = Gasriese, 3 = Lava
+uniform vec3 uC1;
+uniform vec3 uC2;
+uniform vec3 uC3;
+uniform float uSeed;
 in vec3 vN;
 in vec3 vW;
 in vec2 vUv;
+in vec3 vObj;
 out vec4 fragColor;
+${GLSL_NOISE}
 void main() {
   vec3 n = normalize(vN);
   vec3 v = normalize(cameraPosition - vW);
   float ndl = dot(n, uSun);
   vec3 base = uHasMap > 0.5 ? texture(uMap, vUv).rgb : vec3(1.0);
+  vec3 glowLava = vec3(0.0);
+  if (uProc > 0.5) {
+    vec3 o = normalize(vObj) * 2.0 + uSeed;
+    if (uProc < 1.5) {
+      float h = fbm(o * 1.5);
+      base = mix(uC1, uC2, smoothstep(0.35, 0.65, h));
+      base = mix(base, uC3, smoothstep(0.75, 0.92, abs(normalize(vObj).y) + (h - 0.5) * 0.3));
+      base *= 0.85 + 0.3 * vnoise(o * 12.0);
+    } else if (uProc < 2.5) {
+      float lat = normalize(vObj).y;
+      float bands = sin(lat * 18.0 + fbm(o * vec3(1.0, 4.0, 1.0)) * 3.0);
+      base = mix(uC1, uC2, 0.5 + 0.5 * bands);
+      base = mix(base, uC3, smoothstep(0.6, 0.9, fbm(o * vec3(3.0, 9.0, 3.0))) * 0.4);
+    } else {
+      float h = fbm(o * 2.0);
+      float cracks = smoothstep(0.035, 0.0, abs(vnoise(o * 7.0) - 0.5)) * 0.5 + smoothstep(0.72, 0.9, h) * 0.45;
+      base = mix(uC1, uC2, h);
+      glowLava = uC3 * cracks * (0.5 + 0.5 * vnoise(o * 3.0 + 1.0)) * (0.55 + 0.45 * smoothstep(0.2, -0.3, ndl));
+    }
+  }
   base = pow(base * uTint, vec3(2.2));
   float diff = clamp((ndl + 0.04) / 1.04, 0.0, 1.0);
   float c = 0.0;
@@ -81,6 +111,7 @@ void main() {
     vec3 lights = pow(texture(uNight, vUv).rgb, vec3(2.2));
     col += lights * vec3(1.0, 0.85, 0.6) * smoothstep(0.05, -0.2, ndl) * 2.2 * (1.0 - c * 0.8);
   }
+  col += pow(glowLava, vec3(2.2)) * 1.5;
   float nv = max(dot(n, v), 0.0);
   col *= mix(1.0, pow(nv, 0.4), uLimb);
   float fr = pow(1.0 - nv, 3.5);
@@ -144,7 +175,7 @@ void main() {
 // Einen Himmelskörper erzeugen. Pol (Szenenrichtung) bestimmt die Achse.
 export function createBody({
   radius, map = null, night = null, clouds = null, tint = [1, 1, 1], atmo = null, atmoK = 0,
-  limb = 0.15, bright = 1, pole = new THREE.Vector3(0, 1, 0), ring = null, segments = 96,
+  limb = 0.15, bright = 1, pole = new THREE.Vector3(0, 1, 0), ring = null, segments = 96, proc = null,
 }) {
   const group = new THREE.Group();
   const qPole = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pole.clone().normalize());
@@ -167,6 +198,11 @@ export function createBody({
     uRing: { value: null },
     uHasRing: { value: 0 },
     uCenter: { value: new THREE.Vector3() },
+    uProc: { value: proc ? { rock: 1, gas: 2, lava: 3 }[proc.type] : 0 },
+    uC1: { value: new THREE.Vector3(...(proc?.c1 || [1, 1, 1])) },
+    uC2: { value: new THREE.Vector3(...(proc?.c2 || [1, 1, 1])) },
+    uC3: { value: new THREE.Vector3(...(proc?.c3 || [1, 1, 1])) },
+    uSeed: { value: proc?.seed || 0 },
   };
   const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: planetVertex, fragmentShader: planetFragment, uniforms });
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, segments, segments / 2), mat);

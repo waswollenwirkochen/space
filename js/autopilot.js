@@ -21,6 +21,10 @@ export class Autopilot {
     this.recent = [];
     this.legs = 0;
     this.onLeg = null;
+    this.route = null;       // feste Route (Sternindizes)
+    this.routeIdx = 0;
+    this.routeFinished = false;
+    this.closeChance = 0.7;
     this._tmp = new V();
   }
 
@@ -52,14 +56,14 @@ export class Autopilot {
   }
 
   findByName(name) {
-    const m = this.meta.find((x) => x[1] === name);
+    const m = this.meta.find((x) => x[1] === name || x[2] === name);
     return m ? m[0] : -1;
   }
 
   start(fromIndex = 0, toName = 'Rigil Kentaurus') {
     this.from = this.starInfo(fromIndex);
-    let to = this.findByName(toName);
-    if (to < 0) to = this.pick();
+    let to = this.route ? this.route[this.routeIdx++] : this.findByName(toName);
+    if (to < 0 || to === undefined) to = this.pick();
     const toPos = this.starPos(to);
     const away = toPos.clone().sub(this.from.pos).normalize();
     // Start in etwa einer AE Abstand, Blick auf das Ziel
@@ -75,7 +79,7 @@ export class Autopilot {
     this.recent.push(i);
     if (this.recent.length > 40) this.recent.shift();
     // Vorbeiflug: meist nah (Scheibe sichtbar), manchmal in größerem Abstand
-    const close = this.legs === 0 || Math.random() < 0.7;
+    const close = this.legs === 0 || Math.random() < this.closeChance;
     const approach = this.to.pos.clone().sub(this.pos).normalize();
     let side = new V().crossVectors(approach, new V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)).normalize();
     // Seite bevorzugen, auf die wir ohnehin zusteuern (sanftere Kurve)
@@ -91,6 +95,10 @@ export class Autopilot {
   }
 
   pick() {
+    if (this.route) {
+      if (this.routeIdx < this.route.length) return this.route[this.routeIdx++];
+      this.routeFinished = true;
+    }
     const P = this.pos;
     const cand = [];
     let total = 0;

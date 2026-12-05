@@ -2,6 +2,8 @@ import { freeFlight } from './stops/freeflight.js';
 import { solarStops } from './stops/solarsystem.js';
 import { iconStops, bhRealStops, bhArtStops, nebulaRealStops, darkStops } from './stops/deepsky.js';
 import { angstStops } from './stops/angst.js';
+import { exoStops } from './stops/exo.js';
+import { crazyStops, galacticStops } from './stops/crazy.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -10,17 +12,26 @@ export const PACKAGES = [
   { id: 'solar', mode: 'real', name: 'Sonnensystem', desc: 'Grand Tour von der Sonne bis Pluto – Planeten an ihren heutigen Positionen', mins: 14, stops: solarStops },
   { id: 'free', mode: 'real', name: 'Freier Sternflug', desc: 'Endlos von Stern zu Stern durch 109.000 echte Sterne', mins: '∞', stops: [() => freeFlight()], endless: true },
   { id: 'bh-real', mode: 'real', name: 'Schwarze Löcher', desc: 'Gaia BH1, Gaia BH3, Cygnus X-1 – echte Lichtablenkung', mins: 4, stops: bhRealStops },
-  { id: 'neighbors', mode: 'real', name: 'Nachbarsterne', desc: 'Alpha Centauri, Sirius, Epsilon Eridani, TRAPPIST-1' },
-  { id: 'exo', mode: 'real', name: 'Exoplaneten', desc: 'Nur echte Systeme: 51 Pegasi b, TRAPPIST-1, Tau Ceti' },
-  { id: 'clusters', mode: 'real', name: 'Sternhaufen', desc: 'Hyaden, mitten durch die Plejaden, Krippe' },
+  { id: 'neighbors', mode: 'real', name: 'Nachbarsterne', desc: 'Alpha Centauri, Proxima, Barnards Stern, Sirius, Epsilon Eridani, Tau Ceti …', mins: 18, stops: [() => freeFlight({
+    id: 'route-neighbors', title: 'Nachbarsterne', sub: 'Die nächsten Sterne um die Sonne',
+    route: ['Rigil Kentaurus', 'Proxima Centauri', "Barnard's Star", 'Wolf 359', 'Lalande 21185', 'Sirius', 'Ran', 'τ Cet', 'Procyon', 'Altair'],
+    notes: ['Alle Sterne auf dieser Route liegen weniger als 17 Lichtjahre von der Sonne entfernt.', 'Die meisten Sterne in unserer Nachbarschaft sind kleine, rote Zwerge.'],
+  })] },
+  { id: 'exo', mode: 'real', name: 'Exoplaneten', desc: 'Nur echte Systeme: Proxima b, TRAPPIST-1, 55 Cancri e, HD 189733 b, 51 Pegasi b', mins: 6, stops: exoStops },
+  { id: 'clusters', mode: 'real', name: 'Sternhaufen', desc: 'Hyaden, mitten durch die Plejaden, Krippe – echte 3D-Positionen', mins: 15, stops: [() => freeFlight({
+    id: 'route-clusters', title: 'Sternhaufen', sub: 'Hyaden, Plejaden und Krippe', closeChance: 0.3,
+    firstTarget: 'Ain', startName: null,
+    route: ['Ain', 'Chamukuy', 'Prima Hyadum', 'Secunda Hyadum', 'θ1 Tau', 'Alcyone', 'Electra', 'Merope', 'Maia', 'Atlas', 'Pleione', 'Taygeta', 'Meleph', 'Asellus Borealis'],
+    notes: ['Die Hyaden sind der nächste Sternhaufen – rund 150 Lichtjahre entfernt.', 'Die Plejaden sind erst etwa 100 Millionen Jahre alt – jung für Sterne.'],
+  })] },
   { id: 'nebula-real', mode: 'real', name: 'Nebel-Expedition', desc: 'Helix-, Orion-, Pferdekopf- und Ringnebel an ihren echten Orten', mins: 5, stops: nebulaRealStops },
   // --- Fantastisch
   { id: 'icons', mode: 'fantasy', name: 'Kosmische Ikonen', desc: 'Säulen der Schöpfung, Krebsnebel, Kosmische Klippen, Schmetterling, Katzenauge', mins: 7, stops: iconStops },
   { id: 'bh-art', mode: 'fantasy', name: 'Schwarze Löcher', desc: 'Akkretionsscheiben, M87-Jet, Sagittarius A*, Sternzerriss, Sturz ins Loch', mins: 6, stops: bhArtStops },
-  { id: 'crazy', mode: 'fantasy', name: 'Crazy Visuals', desc: 'Pulsare, Magnetare, Sternfresser, kollidierende Galaxien' },
+  { id: 'crazy', mode: 'fantasy', name: 'Crazy Visuals', desc: 'Hyperraum, Pulsar, Magnetar, Sternfresser, WR 140, Galaxienkollision', mins: 7, stops: crazyStops },
   { id: 'dark', mode: 'fantasy', name: 'Dark Space', desc: 'Dunkelwolken, Bok-Globulen, ein Stern wird geboren, langsame Drift', mins: 8, stops: darkStops },
   { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Von der Erde bis in die große Leere – und das Ende der Sterne', mins: 8, stops: angstStops },
-  { id: 'galactic', mode: 'fantasy', name: 'Galaktisch', desc: 'Aus der Milchstraße hinaus, Andromeda kommt näher' },
+  { id: 'galactic', mode: 'fantasy', name: 'Galaktisch', desc: 'Aus der Milchstraße hinaus, Andromeda, die Verschmelzung', mins: 5, stops: galacticStops },
 ];
 
 export function packageById(id) { return PACKAGES.find((p) => p.id === id); }
