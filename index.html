@@ -40,11 +40,12 @@
   <div id="menu" class="menu open">
     <div class="panel">
       <h1>Space</h1>
-      <p class="tagline">Reisen durch das All – echt oder fantastisch</p>
+      <p class="tagline">Reisen durch das All – echt, fantastisch oder unheimlich</p>
 
       <div class="mode">
         <button data-mode="real">Realistisch</button>
         <button data-mode="fantasy">Fantastisch</button>
+        <button data-mode="horror">Cosmic Horror</button>
       </div>
       <div id="packages" class="packages"></div>
 
@@ -63,6 +64,19 @@
         <span class="music-label">Gäste</span>
         <button id="guest-toggle">Gästemodus starten</button>
         <span id="guest-status" class="music-status"></span>
+      </div>
+      <div class="music-row">
+        <span class="music-label">Horror</span>
+        <select data-key="horror" class="music-select">
+          <option value="0">Entitäten aus</option>
+          <option value="1">unterschwellig</option>
+          <option value="2">mittel</option>
+          <option value="3">deutlich (mit Schreckmomenten)</option>
+        </select>
+        <select data-key="horrorSound" class="music-select">
+          <option value="on">unheimliche Geräusche an</option>
+          <option value="off">Geräusche aus</option>
+        </select>
       </div>
       <div class="music-row">
         <span class="music-label">Klang</span>

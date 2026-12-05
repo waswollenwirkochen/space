@@ -8,6 +8,8 @@ import { createMusic } from './music.js';
 import { createGuestHost } from './guest-host.js';
 import { createAmbient } from './ambient.js';
 import { createSkyText } from './skytext.js';
+import { createHorror } from './horror.js';
+import { createHorrorAudio } from './horror-audio.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -19,6 +21,8 @@ const music = createMusic();
 const MUSIC_LEVEL = { off: 0, subtle: 1, strong: 2 };
 const ambient = createAmbient();
 const skyText = createSkyText();
+const horrorAudio = createHorrorAudio();
+let horror = null; // wird nach note() angelegt
 
 // --- Renderer, Hintergrund (Sterne) und Vordergrund (Station) -----------------
 const canvas = $('#view');
@@ -102,6 +106,12 @@ function note(text) {
   noteTimer = setTimeout(() => n.classList.remove('show'), 9000);
 }
 
+horror = createHorror({ note: (t) => note(t), audio: horrorAudio });
+function horrorLevel() {
+  const base = parseInt(settings.horror || '0', 10);
+  return currentPkg && currentPkg.mode === 'horror' ? Math.max(base, 2) : base;
+}
+
 let toastTimer = 0;
 function toast(msg) {
   const t = $('#toast');
@@ -160,6 +170,7 @@ function makeCtx() {
     steps: () => Math.round(40 + 56 * qualityScale),
     bhSteps: () => Math.round(220 + 180 * qualityScale),
     captureSky,
+    get horror() { return horror; },
     input: readInput,
     fog(color, near, far) { fgScene.fog = color === null ? null : new THREE.Fog(color, near, far); },
     debug: {},
@@ -261,6 +272,7 @@ $('#start').addEventListener('click', () => {
   if (!ctx.stars) return;
   started = true;
   playPackage(selectedPackage());
+  if (settings.horrorSound !== 'off') horrorAudio.enable();
   if (settings.sound === 'on') ambient.enable(parseFloat(settings.volume || '0.5'));
   armSleep();
   if (!document.fullscreenElement) fullscreen();
@@ -289,6 +301,7 @@ function applySettings() {
   applySize();
   if (starfield) starfield.material.uniforms.uSpikes.value = settings.spikes === 'on' ? 1 : 0;
   document.body.classList.toggle('cinema', settings.cinema === 'on');
+  if (started && settings.horrorSound !== 'off') horrorAudio.enable(); else if (settings.horrorSound === 'off') horrorAudio.disable();
   if (settings.sound === 'on' && started) ambient.enable(parseFloat(settings.volume || '0.5'));
   if (settings.sound !== 'on') ambient.disable();
   if (started) armSleep();
@@ -334,6 +347,7 @@ const guests = createGuestHost({
     playPackage(pkg);
   },
   onName(name) { nameStar(name); },
+  onSummon() { horror.spawn(null, camera, Math.max(horrorLevel(), 2)); toast('Etwas wurde herbeigerufen …'); },
   onFx(kind) {
     if (kind === 'flash') guestPulse = 1;
     if (kind === 'warp') { guestPulse = 0.8; fxBoostUntil = now + 8; }
@@ -466,7 +480,9 @@ function frame(tms) {
   }
   updateJourney(dt);
 
-  lastFlash = Math.max(k, music.state.flash, current.stop.warp ?? 0, guestFx);
+  horror.setLevel(horrorLevel());
+  horror.update(dtReal, camera, camera.aspect, started && !menuOpen && warpT < 0 && !current.stop.id.startsWith('h-') && !paused);
+  lastFlash = Math.max(k, music.state.flash, current.stop.warp ?? 0, guestFx, horror.flash);
   renderScene();
   skyText.update(dtReal, camera.aspect, pxRatio) && renderer.render(skyText.scene, skyText.cam);
   updateLabels();
@@ -494,6 +510,7 @@ function renderScene() {
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); bgCam.fov = fov; bgCam.updateProjectionMatrix(); }
   if (!st.hideBg) renderer.render(bgScene, bgCam);
   renderer.render(fgScene, camera);
+  if (horror) { renderer.clearDepth(); horror.render(renderer); }
   if (lastFlash > 0.001) {
     warp.set(lastFlash, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
     renderer.render(warp.scene, warp.cam);
@@ -542,7 +559,7 @@ function updateSleep() {
 }
 
 // --- Ambient-Klang ----------------------------------------------------------------
-const MOOD = { spectacle: 'bright', bigbang: 'wonder', mega: 'calm', close: 'calm', home: 'calm', 'bh-real': 'dark', 'bh-art': 'dark', dark: 'dark', angst: 'dark', crazy: 'bright', icons: 'wonder', galactic: 'wonder', 'nebula-real': 'wonder', exo: 'wonder' };
+const MOOD = { 'horror-tour': 'dark', haunted: 'dark', spectacle: 'bright', bigbang: 'wonder', mega: 'calm', close: 'calm', home: 'calm', 'bh-real': 'dark', 'bh-art': 'dark', dark: 'dark', angst: 'dark', crazy: 'bright', icons: 'wonder', galactic: 'wonder', 'nebula-real': 'wonder', exo: 'wonder' };
 let lastMood = '';
 function updateAmbient() {
   if (!ambient.on) return;

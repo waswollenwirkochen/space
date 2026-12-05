@@ -7,7 +7,7 @@ import { Peer, qrcode } from '../vendor/guest-libs.min.js';
 const ROUND = 75;      // Sekunden pro Abstimmung
 const FX_COOLDOWN = 8; // Sekunden pro Gast
 
-export function createGuestHost({ getOptions, getNow, onWinner, onFx, onName, getStatus }) {
+export function createGuestHost({ getOptions, getNow, onWinner, onFx, onName, onSummon, getStatus }) {
   let peer = null;
   const conns = new Map(); // id -> { conn, vote, lastFx }
   let options = [], roundEnd = 0, active = false, timer = 0;
@@ -54,7 +54,7 @@ export function createGuestHost({ getOptions, getNow, onWinner, onFx, onName, ge
       endsIn: Math.max(0, Math.round(roundEnd - getNow())), guests: conns.size,
     };
     for (const [id, g] of conns) {
-      try { g.conn.send({ ...msg, mine: g.vote, fxIn: Math.max(0, Math.ceil(g.lastFx + FX_COOLDOWN - getNow())) }); } catch { /* weg */ }
+      try { g.conn.send({ ...msg, mine: g.vote, fxIn: Math.max(0, Math.ceil(g.lastFx + FX_COOLDOWN - getNow())), summonIn: Math.max(0, Math.ceil((g.lastSummon ?? -99) + 30 - getNow())) }); } catch { /* weg */ }
     }
   }
 
@@ -103,6 +103,9 @@ export function createGuestHost({ getOptions, getNow, onWinner, onFx, onName, ge
             if (!g || !m) return;
             if (m.t === 'vote' && options.some((o) => o.id === m.id)) g.vote = m.id;
             if (m.t === 'fx' && getNow() - g.lastFx >= FX_COOLDOWN) { g.lastFx = getNow(); onFx(m.kind); }
+            if (m.t === 'summon' && getNow() - (g.lastSummon || -99) >= 30 && getNow() - (globalThis.__lastSummon || -99) >= 15) {
+              g.lastSummon = getNow(); globalThis.__lastSummon = getNow(); onSummon();
+            }
             if (m.t === 'name' && typeof m.name === 'string' && getNow() - (g.lastName || -99) >= 30) {
               const name = m.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
               if (name) { g.lastName = getNow(); onName(name); }

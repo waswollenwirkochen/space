@@ -12,7 +12,9 @@ export const DEFAULTS = {
   bortle: '8',
   sound: 'off',
   volume: '0.5',
-  skyText: 'Happy Birthday!',  // 'off' | 'subtle' | 'strong' (wirkt nur mit verbundener Musikquelle)
+  skyText: 'Happy Birthday!',
+  horror: '0',          // 0 aus, 1 unterschwellig, 2 mittel, 3 deutlich
+  horrorSound: 'on',  // 'off' | 'subtle' | 'strong' (wirkt nur mit verbundener Musikquelle)
 };
 
 export const TEMPO = { slow: 0.6, normal: 1, fast: 1.8 };

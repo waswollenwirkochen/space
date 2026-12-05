@@ -19,6 +19,8 @@ in float size;
 uniform float uPx;
 uniform float uBright;
 uniform float uRef;
+uniform float uEraseR;
+uniform vec3 uEraseC;
 out vec3 vC;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
@@ -28,6 +30,10 @@ void main() {
   // konstante Flächenhelligkeit: ferne Galaxien werden nicht zu weißen Klecksen
   float d = -mv.z;
   vC = color * uBright * pow(min(1.0, uRef / d), 1.15);
+  if (uEraseR > 0.0) {
+    float de = distance(position, uEraseC);
+    vC = vC * smoothstep(uEraseR, uEraseR + 12.0, de) + vec3(0.8, 0.35, 1.0) * exp(-abs(de - uEraseR) / 5.0) * 0.6 * step(1.0, uEraseR);
+  }
   gl_PointSize = max(size * uPx, 1.0);
 }
 `;
@@ -48,7 +54,7 @@ export function makePoints(pos, col, size) {
   g.setAttribute('size', new THREE.BufferAttribute(size, 1));
   const m = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: pointVertex, fragmentShader: pointFragment,
-    uniforms: { uPx: { value: 1 }, uBright: { value: 1 }, uRef: { value: 1e9 } },
+    uniforms: { uPx: { value: 1 }, uBright: { value: 1 }, uRef: { value: 1e9 }, uEraseR: { value: -1 }, uEraseC: { value: new THREE.Vector3() } },
     blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true,
   });
   const pts = new THREE.Points(g, m);

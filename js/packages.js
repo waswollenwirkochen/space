@@ -7,6 +7,7 @@ import { crazyStops, galacticStops } from './stops/crazy.js';
 import { localSkyStop } from './stops/localsky.js';
 import { closeStops, trappistSurface } from './stops/close.js';
 import { spectacleStops, timeStops, megaStops } from './stops/spectacle.js';
+import { horrorTourStops } from './stops/horrortour.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -41,14 +42,35 @@ export const PACKAGES = [
   { id: 'dark', mode: 'fantasy', name: 'Dark Space', desc: 'Dunkelwolken, Bok-Globulen, ein Stern wird geboren, langsame Drift', mins: 8, stops: darkStops },
   { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Von der Erde bis in die große Leere – und das Ende der Sterne', mins: 8, stops: angstStops },
   { id: 'galactic', mode: 'fantasy', name: 'Galaktisch', desc: 'Aus der Milchstraße hinaus, Andromeda, die Verschmelzung', mins: 5, stops: galacticStops },
+  // --- Cosmic Horror
+  { id: 'horror-tour', mode: 'horror', name: 'Cosmic-Horror-Tour', desc: 'Beobachtet, verfolgt, angegriffen – ein Planet wird zerquetscht, ein Stern ausgetrunken, Galaxien gelöscht', mins: 9, stops: horrorTourStops },
+  { id: 'haunted', mode: 'horror', name: 'Heimgesuchte Reise', desc: 'Alle anderen Pakete, aber etwas reist mit – Entitäten tauchen immer wieder auf', mins: '∞', stops: [], endless: true, mix: true, sequence: () => hauntedSequence(false) },
 ];
 
+function* hauntedSequence(withTour) {
+  const pool = PACKAGES.filter((p) => p.stops && p.stops.length && !p.endless && p.mode !== 'horror');
+  const tour = PACKAGES.find((p) => p.id === 'horror-tour');
+  let n = 0, last = null;
+  for (;;) {
+    if (withTour && n % 3 === 2) {
+      for (let i = 0; i < tour.stops.length; i++) yield { pkg: tour, index: i, total: tour.stops.length, factory: tour.stops[i] };
+    } else {
+      const choices = pool.filter((p) => p !== last);
+      const pkg = choices[Math.floor(Math.random() * choices.length)];
+      last = pkg;
+      for (let i = 0; i < pkg.stops.length; i++) yield { pkg, index: i, total: pkg.stops.length, factory: pkg.stops[i] };
+    }
+    n++;
+  }
+}
+
 export function packageById(id) { return PACKAGES.find((p) => p.id === id); }
-export function available(mode) { return PACKAGES.filter((p) => p.stops && (!mode || p.mode === mode)); }
+export function available(mode) { return PACKAGES.filter((p) => p.stops && p.stops.length && (!mode || p.mode === mode)); }
 
 // Endlos-Mix: Pakete eines Modus zufällig aneinanderreihen,
 // im realistischen Modus mit kurzen freien Sternflügen dazwischen.
 export function mixPackage(mode) {
+  if (mode === 'horror') return { id: 'mix-horror', mode, name: 'Endlos-Mix', mix: true, sequence: () => hauntedSequence(true) };
   const pool = available(mode).filter((p) => !p.endless);
   return {
     id: `mix-${mode}`, mode, name: 'Endlos-Mix', mix: true,

@@ -31,6 +31,17 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 - **Zeitreise zum Urknall:** rückwärts durch 13,8 Milliarden Jahre
 - **Megastrukturen:** Dyson-Sphäre im Bau, Ringwelt
 
+## Cosmic Horror
+
+**Schalter für alle Pakete:** Unter „Horror“ im Menü lassen sich Entitäten einschalten: unterschwellig, mittel oder deutlich. Dann tauchen in jeder Reise gelegentlich Augen, Schattenwesen, Lichtwesen, geometrische Fremdkörper oder Tentakel vom Bildrand auf, dazu kryptische Texte und unheimliche Geräusche. Auf der Stufe „unterschwellig“ verschwinden Dinge am Bildrand, sobald man hinsieht. Schreckmomente gibt es nur auf der Stufe „deutlich“.
+
+**Modus „Cosmic Horror“:**
+- **Cosmic-Horror-Tour:** Beobachtet → Der Verfolger (mit Angriff) → Der Planetenfresser → Der Sternentrinker → Der Galaxienweber → Das Auge des Universums
+- **Heimgesuchte Reise:** alle anderen Pakete, aber etwas reist mit
+- **Endlos-Mix:** heimgesuchte Pakete, zwischendurch die Tour
+
+Im Gästemodus können Gäste mit „Etwas herbeirufen“ eine Entität erscheinen lassen (pro Gast alle 30 Sekunden).
+
 ## Weitere Funktionen
 
 - **Kino-Modus** (`K`): schwarze Balken oben und unten, keine Einblendungen
@@ -79,6 +90,7 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 2. ✅ Modi, Pakete, Warp: Sonnensystem, Kosmische Ikonen, Schwarze Löcher (beide Varianten)
 3. ✅ Nebel-Expedition, Dark Space, Existenzielle Angst, Musikreaktion
 4. ✅ Nachbarsterne, Sternhaufen, Exoplaneten, Crazy Visuals, Galaktisch, Gästemodus
+6. ✅ Cosmic Horror: Entitäten in allen Paketen, eigener Modus mit Tour, Geräusche, Herbeirufen für Gäste
 5. ✅ Nahbegegnungen, Spektakel, Zeitreise, Megastrukturen, Himmel über Leipzig, Selbst fliegen, Kino-Modus, Sleep-Timer, 4K-Bild, Klang, Sternenschrift, Sterne benennen
 
 ## Lizenzen

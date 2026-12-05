@@ -1,5 +1,5 @@
 // Offline-Cache: App und Sternkarte funktionieren auch ohne Internet.
-const CACHE = 'space-v7';
+const CACHE = 'space-v8';
 const FILES = [
   './',
   'index.html',
@@ -15,9 +15,12 @@ const FILES = [
   'js/color.js',
   'js/cosmos.js',
   'js/dust.js',
+  'js/entities.js',
   'js/format.js',
   'js/guest-host.js',
   'js/guest-remote.js',
+  'js/horror-audio.js',
+  'js/horror.js',
   'js/main.js',
   'js/milkyway.js',
   'js/music.js',
@@ -35,6 +38,7 @@ const FILES = [
   'js/stops/deepsky.js',
   'js/stops/exo.js',
   'js/stops/freeflight.js',
+  'js/stops/horrortour.js',
   'js/stops/localsky.js',
   'js/stops/solarsystem.js',
   'js/stops/spectacle.js',

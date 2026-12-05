@@ -158,3 +158,6 @@ body.cinema::after { bottom: 0; }
 .rm-name input { flex: 1; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font-size: 16px; font-family: inherit; }
 .rm-name button { width: 56px; border-radius: 12px; border: 0; font-size: 22px; background: linear-gradient(135deg, #cfe0ff, #8fb2ff); color: #071022; }
 .rm-nameinfo { font-size: 13px; color: #8fd0a8; margin-top: 6px; min-height: 1em; }
+
+.rm-summon { grid-column: 1 / 3; background: linear-gradient(135deg, #3a1030, #7a1f4f) !important; color: #ffd6e8 !important; }
+.mode button[data-mode="horror"].active { background: rgba(160, 40, 90, .35); }
