@@ -48,7 +48,6 @@ Im Gästemodus können Gäste mit „Etwas herbeirufen“ eine Entität erschein
 - **Sleep-Timer:** wird nach 15–90 Minuten langsam dunkel
 - **4K-Bild** (`P` oder ◉): speichert den aktuellen Moment als 3840 × 2160-PNG
 - **Eigener Klang:** erzeugte Ambient-Klänge passend zur Station (ohne Musikquelle)
-- **Sternenschrift** (`B`): ein frei wählbarer Text aus Sternen, z. B. „Happy Birthday!“
 - **Sterne benennen:** Gäste tippen auf dem Handy einen Namen ein, ein sichtbarer Stern wird danach benannt
 
 ## Gästemodus
@@ -72,7 +71,6 @@ Im Menü lässt sich das **Mikrofon** oder der **Systemton** verbinden. Beim Sys
 | `G` | QR-Code (Gästemodus) ein/aus |
 | `K` | Kino-Modus |
 | `P` | 4K-Bild speichern |
-| `B` | Sternenschrift zeigen |
 
 Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 
@@ -91,7 +89,7 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 3. ✅ Nebel-Expedition, Dark Space, Existenzielle Angst, Musikreaktion
 4. ✅ Nachbarsterne, Sternhaufen, Exoplaneten, Crazy Visuals, Galaktisch, Gästemodus
 6. ✅ Cosmic Horror: Entitäten in allen Paketen, eigener Modus mit Tour, Geräusche, Herbeirufen für Gäste
-5. ✅ Nahbegegnungen, Spektakel, Zeitreise, Megastrukturen, Himmel über Leipzig, Selbst fliegen, Kino-Modus, Sleep-Timer, 4K-Bild, Klang, Sternenschrift, Sterne benennen
+5. ✅ Nahbegegnungen, Spektakel, Zeitreise, Megastrukturen, Himmel über Leipzig, Selbst fliegen, Kino-Modus, Sleep-Timer, 4K-Bild, Klang, Sterne benennen
 
 ## Lizenzen
 

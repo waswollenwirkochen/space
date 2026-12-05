@@ -153,7 +153,6 @@ body.cinema::after { bottom: 0; }
 .star-label { position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 1.5s; z-index: 4; }
 .star-ring { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(160,200,255,.8); box-shadow: 0 0 14px rgba(140,180,255,.5); }
 .star-name { position: absolute; left: 26px; top: -12px; white-space: nowrap; font-size: clamp(16px, 1.6vw, 30px); font-weight: 300; letter-spacing: .05em; text-shadow: 0 0 10px #000; }
-.sky-input { flex: 1; min-width: 160px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #e8ecf4; font-size: 13px; font-family: inherit; }
 .rm-name { display: flex; gap: 8px; }
 .rm-name input { flex: 1; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font-size: 16px; font-family: inherit; }
 .rm-name button { width: 56px; border-radius: 12px; border: 0; font-size: 22px; background: linear-gradient(135deg, #cfe0ff, #8fb2ff); color: #071022; }

@@ -7,7 +7,6 @@ import { PACKAGES, packageById, mixPackage, packageSequence, available } from '.
 import { createMusic } from './music.js';
 import { createGuestHost } from './guest-host.js';
 import { createAmbient } from './ambient.js';
-import { createSkyText } from './skytext.js';
 import { createHorror } from './horror.js';
 import { createHorrorAudio } from './horror-audio.js';
 
@@ -20,7 +19,6 @@ const settings = loadSettings();
 const music = createMusic();
 const MUSIC_LEVEL = { off: 0, subtle: 1, strong: 2 };
 const ambient = createAmbient();
-const skyText = createSkyText();
 const horrorAudio = createHorrorAudio();
 let horror = null; // wird nach note() angelegt
 
@@ -319,17 +317,6 @@ document.querySelectorAll('.music-row button[data-src]').forEach((b) => b.addEve
   }
 }));
 
-// --- Sternenschrift ----------------------------------------------------------------
-const skyInput = $('#skytext-input');
-skyInput.value = settings.skyText || 'Happy Birthday!';
-skyInput.addEventListener('input', () => { settings.skyText = skyInput.value; saveSettings(settings); });
-skyInput.addEventListener('keydown', (e) => e.stopPropagation());
-$('#skytext-show').addEventListener('click', () => {
-  if (!started) { started = true; playPackage(selectedPackage()); armSleep(); }
-  setMenu(false);
-  setTimeout(() => act('skytext'), 600);
-});
-
 // --- Gästemodus ------------------------------------------------------------------
 let fxBoostUntil = 0;
 const guests = createGuestHost({
@@ -388,7 +375,6 @@ function act(a) {
   }
   if (a === 'fullscreen') fullscreen();
   if (a === 'photo') saveWallpaper();
-  if (a === 'skytext') skyText.show(settings.skyText || 'Happy Birthday!', camera.aspect);
   if (a === 'cinema') {
     settings.cinema = settings.cinema === 'on' ? 'off' : 'on';
     saveSettings(settings);
@@ -424,7 +410,6 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'g') guests.toggleCard();
   else if (k === 'k') act('cinema');
   else if (k === 'p') act('photo');
-  else if (k === 'b') act('skytext');
 });
 
 let controlsTimer = 0;
@@ -484,7 +469,6 @@ function frame(tms) {
   horror.update(dtReal, camera, camera.aspect, started && !menuOpen && warpT < 0 && !current.stop.id.startsWith('h-') && !paused);
   lastFlash = Math.max(k, music.state.flash, current.stop.warp ?? 0, guestFx, horror.flash);
   renderScene();
-  skyText.update(dtReal, camera.aspect, pxRatio) && renderer.render(skyText.scene, skyText.cam);
   updateLabels();
   updateSleep(dtReal);
   updateAmbient();
