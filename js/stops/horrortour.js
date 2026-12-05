@@ -164,11 +164,11 @@ function createEntityMass(shape, size) {
   };
 }
 
-// ---------------------------------------------------------------- 1 · Beobachtet
+// ---------------------------------------------------------------- Sichtung 01 (E-01 bis E-09)
 function watched() {
   let neb, eyes = [], big, cl;
   return {
-    id: 'h-watched', title: 'Sichtung 01', sub: 'Nebel · ohne Katalognummer',
+    id: 'h-watched', title: 'Sichtung 01', sub: 'Entitäten E-01 bis E-09 · Nebel ohne Katalognummer',
     notes: ['Du bist nicht der Erste, der hier vorbeikommt.', 'Sie haben die ganze Zeit zugesehen.'],
     duration: 90, bgPos: new V(300, -20, 200), exposure: 0.5, skyIntensity: 0.06, mood: 'dark',
     init(ctx) {
@@ -214,11 +214,11 @@ function watched() {
   };
 }
 
-// ---------------------------------------------------------------- 2 · Der Verfolger (Angriff)
+// ---------------------------------------------------------------- Sichtung 02 (E-10, Angriff)
 function pursuer() {
   let shadow;
   return {
-    id: 'h-pursuer', title: 'Sichtung 02', sub: 'unbekanntes Signal · gleicher Kurs wie wir',
+    id: 'h-pursuer', title: 'Sichtung 02', sub: 'Entität E-10 · gleicher Kurs wie wir',
     notes: ['Es kommt näher.', 'Funkspruch: „Hülle beschädigt. Es ist am Fenster.“'],
     duration: 85, bgPos: new V(-40, 10, 60), exposure: 0.9, warp: 0, mood: 'dark',
     init(ctx) {
@@ -260,7 +260,7 @@ function pursuer() {
   };
 }
 
-// ---------------------------------------------------------------- 3 · Der Planetenfresser
+// ---------------------------------------------------------------- Sichtung 03 (E-11)
 const crackFrag = /* glsl */ `
 uniform float uK;
 uniform float uTime;
@@ -278,7 +278,7 @@ function planetEater() {
   let planet, ent, cracks, debris, D, light;
   const sun = new V(1, 0.25, 0.4).normalize();
   return {
-    id: 'h-eater', title: 'Sichtung 03', sub: 'Planet · Ozeane, Wolken · Koordinaten unbekannt',
+    id: 'h-eater', title: 'Sichtung 03', sub: 'Entität E-11 · Planet mit Ozeanen und Wolken',
     notes: ['Es frisst nicht aus Hunger.', 'Es hat schon viele Welten so gehalten.'],
     duration: 95, bgPos: new V(80, 30, -120), exposure: 0.6, warp: 0, mood: 'dark',
     init(ctx) {
@@ -343,11 +343,11 @@ function planetEater() {
   };
 }
 
-// ---------------------------------------------------------------- 4 · Der Sternentrinker
+// ---------------------------------------------------------------- Sichtung 04 (E-12)
 function starDrinker() {
   let star, ent;
   return {
-    id: 'h-drinker', title: 'Sichtung 04', sub: 'Stern · Leuchtkraft fallend',
+    id: 'h-drinker', title: 'Sichtung 04', sub: 'Entität E-12 · Stern, Leuchtkraft fallend',
     notes: ['Ein Stern lebt zehn Milliarden Jahre. Hier: eine Minute.', 'Danach wird es kalt.'],
     duration: 90, bgPos: new V(-150, 40, 90), exposure: 0.7, mood: 'dark',
     init(ctx) {
@@ -376,11 +376,11 @@ function starDrinker() {
   };
 }
 
-// ---------------------------------------------------------------- 5 · Der Galaxienweber
+// ---------------------------------------------------------------- Sichtung 05 (E-13)
 function galaxyWeaver() {
   let web, geo, born, being;
   return {
-    id: 'h-weaver', title: 'Sichtung 05', sub: 'jenseits der Galaxienhaufen · Maßstab unbestimmt',
+    id: 'h-weaver', title: 'Sichtung 05', sub: 'Entität E-13 · Maßstab unbestimmt',
     notes: ['Jeder Lichtpunkt, der erlischt, war eine Galaxie.', 'Wofür braucht es neue?'],
     duration: 95, bgPos: new V(), hideBg: true, exposure: 0, mood: 'dark',
     init(ctx) {
@@ -419,11 +419,11 @@ function galaxyWeaver() {
   };
 }
 
-// ---------------------------------------------------------------- 6 · Das Auge des Universums
+// ---------------------------------------------------------------- Sichtung 06 (E-00)
 function cosmicEye() {
   let pts;
   return {
-    id: 'h-eye', title: 'Sichtung 06', sub: 'Ursprung unbekannt',
+    id: 'h-eye', title: 'Sichtung 06', sub: 'Entität E-00 · Ursprung unbekannt',
     notes: ['Es hat dich die ganze Zeit gesehen.', 'Und jetzt öffnet es sich.'],
     duration: 80, bgPos: new V(), hideBg: true, exposure: 0, mood: 'dark',
     init(ctx) {
