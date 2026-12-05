@@ -66,7 +66,7 @@ function makeBody(name) {
 }
 
 // Grundgerüst einer Station im Sonnensystem
-export function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false, marker = null, id = null }) {
+export function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false, marker = null, id = null, extra = null }) {
   const jd = julianDay();
   let bodies = [], sun, origin, sunRel, mark = null;
   const camPos = new V(), tmp = new V(), tangent = new V();
@@ -97,6 +97,7 @@ export function systemStop({ focus, also = [], title, sub, notes = [], duration 
       ctx.camera.far = 2e5;
       ctx.camera.updateProjectionMatrix();
       if (marker) { mark = createMarker(); ctx.group.add(mark.mesh); }
+      if (extra) this.extraTick = extra(ctx, bodies, origin, sunRel);
       ctx.starUniforms.uHideA.value = 0; // Sonne im Sternkatalog ausblenden
       ctx.starUniforms.uHideFadeA.value = 0;
       this.R = R;
@@ -108,9 +109,10 @@ export function systemStop({ focus, also = [], title, sub, notes = [], duration 
       const focusBody = bodies[0];
       const pole = focus === 'sun' ? new V(0, 1, 0) : focusBody.pole;
       const sunDir = sunRel.clone().normalize();
-      let target;
+      let target, upOverride = null;
       if (special) {
         target = special(k, t, { camPos, R, pole, sunDir, bodies, origin, sunRel, jd });
+        if (target && target.target) { upOverride = target.up; target = target.target; }
       } else {
         const p = path;
         const d = k < 0.5 ? p.d0 + (p.dmin - p.d0) * ease(k * 2) : p.dmin + (p.d1 - p.dmin) * ease((k - 0.5) * 2);
@@ -121,11 +123,12 @@ export function systemStop({ focus, also = [], title, sub, notes = [], duration 
         target = tangent.clone().multiplyScalar(R * (p.lead ?? 0.45));
       }
       ctx.camera.position.copy(camPos);
-      const up = Math.abs(pole.dot(target.clone().sub(camPos).normalize())) > 0.95 ? new V(0, 1, 0) : pole;
+      const up = upOverride || (Math.abs(pole.dot(target.clone().sub(camPos).normalize())) > 0.95 ? new V(0, 1, 0) : pole);
       const q = lookQuat(camPos, target, up);
       if (t < 0.05) ctx.camera.quaternion.copy(q); else ctx.camera.quaternion.slerp(q, 1 - Math.exp(-2.5 * dt));
       ctx.camera.updateMatrixWorld();
 
+      this.extraTick?.(dt, t, ctx);
       // Körper drehen
       const hours = jd * 24 + (t * SPIN_SPEEDUP) / 3600;
       for (const b of bodies) {

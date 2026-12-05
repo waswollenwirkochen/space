@@ -5,6 +5,7 @@ import { angstStops } from './stops/angst.js';
 import { exoStops } from './stops/exo.js';
 import { crazyStops, galacticStops } from './stops/crazy.js';
 import { localSkyStop } from './stops/localsky.js';
+import { closeStops, trappistSurface } from './stops/close.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -20,7 +21,8 @@ export const PACKAGES = [
     route: ['Rigil Kentaurus', 'Proxima Centauri', "Barnard's Star", 'Wolf 359', 'Lalande 21185', 'Sirius', 'Ran', 'τ Cet', 'Procyon', 'Altair'],
     notes: ['Alle Sterne auf dieser Route liegen weniger als 17 Lichtjahre von der Sonne entfernt.', 'Die meisten Sterne in unserer Nachbarschaft sind kleine, rote Zwerge.'],
   })] },
-  { id: 'exo', mode: 'real', name: 'Exoplaneten', desc: 'Nur echte Systeme: Proxima b, TRAPPIST-1, 55 Cancri e, HD 189733 b, 51 Pegasi b', mins: 6, stops: exoStops },
+  { id: 'exo', mode: 'real', name: 'Exoplaneten', desc: 'Nur echte Systeme: Proxima b, TRAPPIST-1, 55 Cancri e, HD 189733 b, 51 Pegasi b – und ein Spaziergang auf TRAPPIST-1e', mins: 8, stops: [...exoStops.slice(0, 2), () => trappistSurface(), ...exoStops.slice(2)] },
+  { id: 'close', mode: 'real', name: 'Nahbegegnungen', desc: 'Flug durch Valles Marineris, mitten in den Saturnringen, Komet, Erde bei Nacht, Voyager 1', mins: 7, stops: closeStops },
   { id: 'clusters', mode: 'real', name: 'Sternhaufen', desc: 'Hyaden, mitten durch die Plejaden, Krippe – echte 3D-Positionen', mins: 15, stops: [() => freeFlight({
     id: 'route-clusters', title: 'Sternhaufen', sub: 'Hyaden, Plejaden und Krippe', closeChance: 0.3,
     firstTarget: 'Ain', startName: null,

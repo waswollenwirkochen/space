@@ -310,6 +310,24 @@ vec4 sampleNeb(vec3 p) {
   float lopsided = 0.6 + 0.4 * smoothstep(-0.5, 0.6, q.x + q.y);
   em += vec3(1.0, 0.55, 0.3) * shell * clump * lopsided * 1.4;
   ab = shell * 0.6;
+#elif SHAPE == 17
+  // Komet: Koma, gerader blauer Gasschweif, gebogener Staubschweif, Jets
+  vec3 q = p - vec3(-0.6, 0.0, 0.0);
+  float r = length(q);
+  float x = q.x;
+  float rr = length(q.yz);
+  em += vec3(0.65, 1.0, 0.8) * (exp(-r * r / 0.006) * 1.2 + exp(-r * 10.0) * 0.25);
+  float gw = 0.0012 + max(x, 0.0) * 0.0035;
+  float gas = smoothstep(-0.02, 0.1, x) * exp(-rr * rr / gw) * exp(-max(x, 0.0) * 0.5)
+            * (0.55 + 0.9 * n3(vec3(x * 2.5 - uTime * 0.03, q.y * 12.0, q.z * 12.0)));
+  em += vec3(0.35, 0.6, 1.0) * gas * 1.6;
+  vec2 dq = vec2(q.y + 0.22 * x * x, q.z * 1.3);
+  float dw = 0.0025 + max(x, 0.0) * 0.018;
+  float dust = smoothstep(-0.02, 0.15, x) * exp(-dot(dq, dq) / dw) * exp(-max(x, 0.0) * 0.4) * (0.7 + 0.5 * fbm(q * 4.0));
+  em += vec3(1.0, 0.88, 0.68) * dust * 1.1;
+  float jet = smoothstep(0.0, -0.1, x) * exp(-rr * rr / 0.0005) * exp(x * 22.0);
+  em += vec3(0.9, 0.95, 1.0) * jet * 1.5;
+  ab = dust * 0.3;
 #endif
   // weicher Rand, damit die Würfelkanten nie sichtbar werden
   vec3 ap = abs(p);
@@ -369,7 +387,7 @@ void main() {
 }
 `;
 
-export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12, pulsar: 13, magnetar: 14, binary: 15, wr140: 16 };
+export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12, pulsar: 13, magnetar: 14, binary: 15, wr140: 16, comet: 17 };
 
 export function createNebula(shape, { star = null, starPulse = false, bright = 1, spikes = false } = {}) {
   const mat = new THREE.ShaderMaterial({

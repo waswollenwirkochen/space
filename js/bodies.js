@@ -55,6 +55,8 @@ uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
 uniform float uSeed;
+uniform float uTime;
+uniform float uStorm;
 in vec3 vN;
 in vec3 vW;
 in vec2 vUv;
@@ -110,6 +112,13 @@ void main() {
   if (uHasNight > 0.5) {
     vec3 lights = pow(texture(uNight, vUv).rgb, vec3(2.2));
     col += lights * vec3(1.0, 0.85, 0.6) * smoothstep(0.05, -0.2, ndl) * 2.2 * (1.0 - c * 0.8);
+    if (uStorm > 0.0) {
+      vec2 cell = floor(vUv * vec2(260.0, 130.0));
+      float slot = floor(uTime * 4.0);
+      float h = hash3(vec3(cell, slot));
+      float flash = step(0.99935, h) * pow(1.0 - fract(uTime * 4.0), 2.0) * smoothstep(0.75, 0.25, abs(vUv.y - 0.5) * 2.0);
+      col += vec3(0.75, 0.8, 1.0) * flash * (0.4 + c) * 6.0 * smoothstep(0.0, -0.15, ndl) * uStorm;
+    }
   }
   col += pow(glowLava, vec3(2.2)) * 1.5;
   float nv = max(dot(n, v), 0.0);
@@ -135,7 +144,7 @@ void main() {
   // Rückseite der Hülle: am äußeren Rand 0, zum Planetenrand hin hell
   float glow = pow(abs(dot(n, v)), 2.5) * 1.6;
   float lit = smoothstep(-0.35, 0.45, dot(n, uSun));
-  vec3 col = uAtmo * glow * lit * uAtmoK;
+  vec3 col = uAtmo * glow * lit * uAtmoK + vec3(0.1, 0.35, 0.15) * glow * 0.12 * (1.0 - lit) * uAtmoK;
   fragColor = vec4(col, 1.0);
 }
 `;
@@ -203,6 +212,8 @@ export function createBody({
     uC2: { value: new THREE.Vector3(...(proc?.c2 || [1, 1, 1])) },
     uC3: { value: new THREE.Vector3(...(proc?.c3 || [1, 1, 1])) },
     uSeed: { value: proc?.seed || 0 },
+    uTime: { value: 0 },
+    uStorm: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: planetVertex, fragmentShader: planetFragment, uniforms });
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, segments, segments / 2), mat);

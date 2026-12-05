@@ -160,11 +160,13 @@ function makeCtx() {
     bhSteps: () => Math.round(220 + 180 * qualityScale),
     captureSky,
     input: readInput,
+    fog(color, near, far) { fgScene.fog = color === null ? null : new THREE.Fog(color, near, far); },
     debug: {},
   };
 }
 
 function startStop(item) {
+  fgScene.fog = null;
   if (current) {
     current.stop.dispose?.(ctx);
     fgScene.remove(current.group);
