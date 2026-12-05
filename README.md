@@ -12,10 +12,17 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 - **Sonnensystem:** Sonne, Merkur, Venus, Erde, Mond (Erdaufgang), Mars, Ceres, Jupiter, Saturn, Uranus, Neptun, Pluto, Blick zurück. Planeten, Monde und Beleuchtung stehen so, wie sie heute wirklich stehen.
 - **Freier Sternflug:** endlos von Stern zu Stern durch rund 109.000 echte Sterne (HYG-Datenbank), mit nahen Vorbeiflügen.
 - **Schwarze Löcher:** Gaia BH1, Gaia BH3, Cygnus X-1, mit Lichtablenkung per Strahlverfolgung.
+- **Nebel-Expedition:** Helix-, Orion-, Pferdekopf- und Ringnebel an ihren echten Orten am Himmel.
 
 **Fantastisch**
 - **Kosmische Ikonen:** Säulen der Schöpfung, Krebsnebel mit Pulsar, Kosmische Klippen, Schmetterlingsnebel, Katzenaugennebel (volumetrische 3D-Nebel)
 - **Schwarze Löcher:** Akkretionsscheibe, M87* mit Jet, Sagittarius A* mit umlaufenden Sternen, Gezeitenzerriss, Sturz durch den Ereignishorizont
+- **Dark Space:** Dunkelwolke, Bok-Globulen, ein Stern wird geboren, Drift (ruhig, lange Stationen)
+- **Existenzielle Angst:** Erde → Milchstraße → Lokale Gruppe → kosmisches Netz → Bootes-Leere → das Ende der Sterne
+
+## Musik
+
+Im Menü lässt sich das **Mikrofon** oder der **Systemton** verbinden. Beim Systemton teilst du einen Bildschirm oder Tab, dabei „Systemaudio/Tab-Audio teilen“ anhaken. Die Reaktion lässt sich auf aus, subtil oder stark stellen. Subtil heißt: Helligkeit und Tempo folgen leicht der Musik. Stark heißt zusätzlich: Lichtblitze und ein kurzer Zoom auf den Beat.
 
 ## Bedienung
 
@@ -42,9 +49,9 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 
 1. ✅ Sternfeld, Autopilot, Vorbeiflüge, PWA
 2. ✅ Modi, Pakete, Warp: Sonnensystem, Kosmische Ikonen, Schwarze Löcher (beide Varianten)
-3. Nebel-Expedition, Nachbarsterne, Sternhaufen, Exoplaneten (realistisch)
-4. Crazy Visuals, Dark Space, Existenzielle Angst, Galaktisch (fantastisch)
-5. Musikreaktion (aus / subtil / stark)
+3. ✅ Nebel-Expedition, Dark Space, Existenzielle Angst, Musikreaktion
+4. Nachbarsterne, Sternhaufen, Exoplaneten (realistisch)
+5. Crazy Visuals, Galaktisch (fantastisch)
 6. Gästemodus: QR-Code, Ziele per Handy abstimmen
 
 ## Lizenzen

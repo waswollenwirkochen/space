@@ -20,6 +20,7 @@ uniform int uHideA;
 uniform int uHideB;
 uniform float uHideFadeA;
 uniform float uHideFadeB;
+uniform float uDie;
 out vec3 vColor;
 out float vAlpha;
 out float vQ;
@@ -33,6 +34,10 @@ void main() {
   float flux = exp2(-1.328771 * (m - uLimit)) * uExposure;
   if (gl_VertexID == uHideA) flux *= uHideFadeA;
   if (gl_VertexID == uHideB) flux *= uHideFadeB;
+  if (uDie > 0.0) {
+    float h = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453);
+    flux *= smoothstep(uDie, uDie + 0.04, h);
+  }
   if (mv.z > 0.0 || flux < 0.05) {
     gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
     gl_PointSize = 0.0;
@@ -97,6 +102,7 @@ export function createStarfield(stars) {
       uHideFadeA: { value: 1 },
       uHideFadeB: { value: 1 },
       uSpikes: { value: 1 },
+      uDie: { value: 0 },
     },
     blending: THREE.AdditiveBlending,
     depthTest: false,

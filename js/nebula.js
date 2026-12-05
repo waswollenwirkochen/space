@@ -149,6 +149,95 @@ vec4 sampleNeb(vec3 p) {
   em += vec3(1.0, 0.35, 0.3) * pow(max(b1, b2), 3.0) * smoothstep(0.15, 0.3, s) * 1.2;
   em += vec3(0.5, 0.9, 1.0) * exp(-dot(q1, q1) * 1.2) * 0.3;
   ab = br * 0.3;
+#elif SHAPE == 6
+  // Helixnebel
+  float rr = length(p.xz);
+  float a = atan(p.z, p.x);
+  vec2 tb = vec2(rr - 0.58, p.y * 1.6);
+  float ring = exp(-dot(tb, tb) / 0.035) * (0.6 + 0.8 * fbm(p * 2.0));
+  float inner = smoothstep(0.6, 0.15, rr) * exp(-p.y * p.y * 8.0) * 0.35 * (0.6 + 0.6 * fbm(p * 1.5 + 3.0));
+  float knots = smoothstep(0.75, 0.95, n3(vec3(cos(a) * 5.0, sin(a) * 5.0, rr * 6.0))) * smoothstep(0.35, 0.5, rr) * smoothstep(0.75, 0.5, rr) * exp(-p.y * p.y * 20.0);
+  vec3 c = mix(vec3(0.35, 0.8, 0.75), vec3(0.95, 0.35, 0.25), smoothstep(0.45, 0.75, rr));
+  em += c * ring * 1.3 + vec3(0.4, 0.7, 0.9) * inner + vec3(1.0, 0.6, 0.4) * knots * 1.4;
+  ab = knots * 3.0 + ring * 0.3;
+#elif SHAPE == 7
+  // Orionnebel: zur Kamera (+z) geöffnete Höhle um den Trapez-Haufen
+  float r = length(p);
+  vec3 q = p - vec3(0.0, 0.0, 0.35);
+  float cav = length(q * vec3(1.0, 1.1, 0.8));
+  float wall = smoothstep(0.22, 0.55, cav) * smoothstep(1.0, 0.55, r);
+  float g = fbm(p * 1.6);
+  float glow = wall * (0.35 + 1.3 * g * g);
+  vec3 c = mix(vec3(0.45, 0.85, 0.8), vec3(1.0, 0.35, 0.35), smoothstep(0.35, 0.8, cav + 0.25 * (g - 0.5)));
+  c = mix(c, vec3(1.0, 0.55, 0.7), smoothstep(0.6, 0.9, fbm(p * 2.5 + 5.0)) * 0.5);
+  em += c * glow * 1.2;
+  em += vec3(0.8, 0.9, 1.0) * exp(-cav * cav * 12.0) * 0.45;
+  float lane = smoothstep(0.55, 0.8, fbm(p * 2.0 + 11.0)) * smoothstep(0.0, 0.4, p.x + p.y * 0.4) * smoothstep(1.0, 0.4, r);
+  ab = lane * 12.0 + glow * 0.4;
+  em += vec3(0.3, 0.15, 0.08) * lane * 0.15;
+#elif SHAPE == 8
+  // Pferdekopfnebel vor dem leuchtenden Gas von IC 434
+  float sz = (p.z + 0.45) / 0.25;
+  float sheet = exp(-sz * sz);
+  float streak = 0.4 + 1.0 * n3(vec3(p.x * 1.4, p.y * 0.25, p.z)) * fbm(p * 2.0);
+  em += vec3(1.0, 0.28, 0.25) * sheet * streak * smoothstep(-0.9, 0.4, p.y) * 1.2;
+  float d = p.y + 0.38 + (fbm(vec3(p.x * 1.5, 0.0, p.z * 1.5)) - 0.5) * 0.3;
+  d = min(d, pillar(p, vec3(-0.05, -0.45, 0.1), vec3(0.0, 0.15, 0.1), 0.16, 0.13));
+  d = min(d, pillar(p, vec3(0.0, 0.18, 0.1), vec3(-0.28, 0.06, 0.1), 0.13, 0.075));
+  d = min(d, pillar(p, vec3(0.05, 0.25, 0.1), vec3(0.13, 0.42, 0.08), 0.06, 0.025));
+  d += (n3(p * 3.0) - 0.5) * 0.06;
+  float gate = smoothstep(-0.6, -0.15, p.z);
+  float dust = smoothstep(0.03, -0.04, d) * gate;
+  ab = dust * 30.0;
+  float rim = exp(-max(d, 0.0) * 30.0) * smoothstep(-0.02, 0.02, d + 0.02) * gate;
+  em += vec3(1.0, 0.45, 0.35) * rim * 0.5;
+  vec3 r2 = p - vec3(-0.55, -0.6, 0.2);
+  em += vec3(0.5, 0.65, 1.0) * exp(-dot(r2, r2) * 12.0) * 0.8;
+#elif SHAPE == 9
+  // Ringnebel
+  vec3 q = p / vec3(1.0, 0.75, 0.85);
+  float rr = length(q.xz);
+  vec2 tb = vec2(rr - 0.5, q.y * 1.2);
+  float ring = exp(-dot(tb, tb) / 0.025) * (0.7 + 0.6 * fbm(p * 3.0));
+  float fill = smoothstep(0.55, 0.0, length(q)) * 0.4;
+  vec3 c = mix(vec3(0.4, 0.6, 1.0), vec3(0.6, 0.95, 0.4), smoothstep(0.3, 0.5, rr));
+  c = mix(c, vec3(1.0, 0.3, 0.25), smoothstep(0.5, 0.62, rr));
+  float h = (length(q) - 0.8) / 0.08;
+  em += c * ring * 1.6 + vec3(0.35, 0.5, 1.0) * fill + vec3(1.0, 0.3, 0.25) * exp(-h * h) * 0.15;
+  ab = ring * 0.4;
+#elif SHAPE == 10
+  // Dunkelwolke (wie Barnard 68)
+  float r = length(p) + (fbm(p * 2.0) - 0.5) * 0.25;
+  float dust = smoothstep(0.7, 0.2, r);
+  ab = dust * 14.0;
+  float h = (r - 0.68) / 0.08;
+  em += vec3(0.6, 0.25, 0.2) * exp(-h * h) * 0.06;
+#elif SHAPE == 11
+  // Bok-Globulen in rotem Gas
+  float neb = smoothstep(0.35, 0.8, fbm(p * 1.3)) * smoothstep(1.0, 0.3, length(p));
+  em += vec3(0.9, 0.3, 0.35) * neb * 0.6 + vec3(0.35, 0.4, 0.8) * smoothstep(0.6, 0.9, fbm(p * 2.0 + 3.0)) * 0.15;
+  float dg = length(p - vec3(-0.25, 0.1, 0.1)) - 0.16;
+  dg = min(dg, length(p - vec3(0.2, -0.05, 0.0)) - 0.11);
+  dg = min(dg, length((p - vec3(0.05, 0.3, -0.1)) * vec3(1.0, 0.6, 1.0)) - 0.08);
+  dg = min(dg, length(p - vec3(0.45, 0.25, 0.15)) - 0.06);
+  dg += (n3(p * 4.0) - 0.5) * 0.07;
+  float glob = smoothstep(0.02, -0.03, dg);
+  ab = glob * 40.0 + neb * 0.5;
+  em += vec3(1.0, 0.5, 0.4) * exp(-max(dg, 0.0) * 40.0) * smoothstep(-0.02, 0.01, dg) * 0.5;
+#elif SHAPE == 12
+  // junger Stern mit Jets in einem dunklen Filament (Herbig-Haro)
+  float fil = length(p.yz * vec2(1.0, 0.9)) - 0.25 + (fbm(p * 2.0) - 0.5) * 0.25;
+  float dust = smoothstep(0.05, -0.1, fil) * smoothstep(1.0, 0.6, abs(p.x));
+  ab = dust * 10.0;
+  float ay = abs(p.y);
+  float jet = exp(-(p.x * p.x + p.z * p.z) / (0.0015 + ay * 0.004)) * smoothstep(0.85, 0.1, ay)
+            * (0.5 + 0.8 * n3(vec3(ay * 6.0 - uTime * 0.05, 0.0, 0.0)));
+  em += vec3(0.6, 0.75, 1.0) * jet * 2.0;
+  float bh = (ay - 0.7) / 0.06;
+  em += vec3(1.0, 0.5, 0.4) * exp(-bh * bh) * exp(-(p.x * p.x + p.z * p.z) * 20.0) * 1.5;
+  em += vec3(0.6, 0.3, 0.15) * dust * 0.05 * fbm(p * 3.0);
+  em += vec3(0.7, 0.35, 0.25) * exp(-max(fil, 0.0) * 14.0) * smoothstep(0.1, -0.02, fil + 0.05) * 0.25 * (0.4 + fbm(p * 2.5));
+  em += vec3(0.5, 0.6, 0.9) * exp(-dot(p, p) * 14.0) * 0.25;
 #endif
   // weicher Rand, damit die Würfelkanten nie sichtbar werden
   vec3 ap = abs(p);
@@ -188,11 +277,12 @@ void main() {
 #endif
   col *= uBright;
   col = 1.0 - exp(-col);
-  fragColor = vec4(col * uFade, 1.0);
+  // vormultipliziertes Alpha: Staub verdeckt die Sterne dahinter
+  fragColor = vec4(col * uFade, (1.0 - T) * uFade);
 }
 `;
 
-export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5 };
+export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12 };
 
 export function createNebula(shape, { star = null, starPulse = false, bright = 1 } = {}) {
   const mat = new THREE.ShaderMaterial({
@@ -214,7 +304,11 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
       uFade: { value: 1 },
     },
     side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
     depthTest: false,
     depthWrite: false,
     transparent: true,
@@ -222,9 +316,11 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
   mesh.frustumCulled = false;
   const inv = new THREE.Matrix4();
+  const baseBright = bright;
   return {
     mesh,
-    update(camera, time, steps) {
+    update(camera, time, steps, boost = 1) {
+      mat.uniforms.uBright.value = baseBright * boost;
       mesh.updateMatrixWorld();
       inv.copy(mesh.matrixWorld).invert();
       mat.uniforms.uCam.value.copy(camera.position).applyMatrix4(inv);

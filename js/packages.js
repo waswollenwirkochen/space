@@ -1,6 +1,7 @@
 import { freeFlight } from './stops/freeflight.js';
 import { solarStops } from './stops/solarsystem.js';
-import { iconStops, bhRealStops, bhArtStops } from './stops/deepsky.js';
+import { iconStops, bhRealStops, bhArtStops, nebulaRealStops, darkStops } from './stops/deepsky.js';
+import { angstStops } from './stops/angst.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -12,13 +13,13 @@ export const PACKAGES = [
   { id: 'neighbors', mode: 'real', name: 'Nachbarsterne', desc: 'Alpha Centauri, Sirius, Epsilon Eridani, TRAPPIST-1' },
   { id: 'exo', mode: 'real', name: 'Exoplaneten', desc: 'Nur echte Systeme: 51 Pegasi b, TRAPPIST-1, Tau Ceti' },
   { id: 'clusters', mode: 'real', name: 'Sternhaufen', desc: 'Hyaden, mitten durch die Plejaden, Krippe' },
-  { id: 'nebula-real', mode: 'real', name: 'Nebel-Expedition', desc: 'Helix-, Orion-, Pferdekopf- und Ringnebel' },
+  { id: 'nebula-real', mode: 'real', name: 'Nebel-Expedition', desc: 'Helix-, Orion-, Pferdekopf- und Ringnebel an ihren echten Orten', mins: 5, stops: nebulaRealStops },
   // --- Fantastisch
   { id: 'icons', mode: 'fantasy', name: 'Kosmische Ikonen', desc: 'Säulen der Schöpfung, Krebsnebel, Kosmische Klippen, Schmetterling, Katzenauge', mins: 7, stops: iconStops },
   { id: 'bh-art', mode: 'fantasy', name: 'Schwarze Löcher', desc: 'Akkretionsscheiben, M87-Jet, Sagittarius A*, Sternzerriss, Sturz ins Loch', mins: 6, stops: bhArtStops },
   { id: 'crazy', mode: 'fantasy', name: 'Crazy Visuals', desc: 'Pulsare, Magnetare, Sternfresser, kollidierende Galaxien' },
-  { id: 'dark', mode: 'fantasy', name: 'Dark Space', desc: 'Dunkelwolken, glimmende Sternentstehung, sehr langsame Drift' },
-  { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Zoom bis in die große Leere – und das Ende der Sterne' },
+  { id: 'dark', mode: 'fantasy', name: 'Dark Space', desc: 'Dunkelwolken, Bok-Globulen, ein Stern wird geboren, langsame Drift', mins: 8, stops: darkStops },
+  { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Von der Erde bis in die große Leere – und das Ende der Sterne', mins: 8, stops: angstStops },
   { id: 'galactic', mode: 'fantasy', name: 'Galaktisch', desc: 'Aus der Milchstraße hinaus, Andromeda kommt näher' },
 ];
 

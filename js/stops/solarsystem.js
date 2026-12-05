@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { createBody, orbitPoint, lookQuat, ease } from '../bodies.js';
 import { createCloseStar } from '../closestar.js';
 import { planetPos, moonPosFromEarth, raDecToScene, julianDay, AU } from '../astro.js';
+import { createMarker } from '../cosmos.js';
 
 // Paket „Sonnensystem – Grand Tour“ (realistisch).
 // Einheiten: 1 = 1000 km. Positionen und Beleuchtung gelten für das heutige Datum.
@@ -65,13 +66,13 @@ function makeBody(name) {
 }
 
 // Grundgerüst einer Station im Sonnensystem
-function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false }) {
+export function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false, marker = null, id = null }) {
   const jd = julianDay();
-  let bodies = [], sun, origin, sunRel;
+  let bodies = [], sun, origin, sunRel, mark = null;
   const camPos = new V(), tmp = new V(), tangent = new V();
 
   return {
-    id: `sol-${focus}`,
+    id: id || `sol-${focus}`,
     title, sub, notes, duration,
     bgPos: new V(0, 0, 0), // Sternhimmel von der Sonne aus
     exposure,
@@ -95,6 +96,7 @@ function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, p
       ctx.camera.near = Math.max(R * 0.005, 0.002);
       ctx.camera.far = 2e5;
       ctx.camera.updateProjectionMatrix();
+      if (marker) { mark = createMarker(); ctx.group.add(mark.mesh); }
       ctx.starUniforms.uHideA.value = 0; // Sonne im Sternkatalog ausblenden
       ctx.starUniforms.uHideFadeA.value = 0;
       this.R = R;
@@ -133,6 +135,7 @@ function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, p
         b.update();
       }
 
+      if (mark) mark.update(ctx.camera, 26, marker(k));
       // Sonne (immer sichtbar, Blendung des Sternhimmels)
       tmp.copy(sunRel).sub(camPos);
       sun.update(tmp, SUN_R, [1, 0.96, 0.88], ctx.camera, ctx.viewH, ctx.time, 3.3, 1);

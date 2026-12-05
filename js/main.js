@@ -4,6 +4,7 @@ import { createSky } from './milkyway.js';
 import { createWarp } from './warp.js';
 import { loadSettings, saveSettings, TEMPO } from './settings.js';
 import { PACKAGES, packageById, mixPackage, packageSequence } from './packages.js';
+import { createMusic } from './music.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -11,6 +12,8 @@ const TIMESCALE = parseFloat(params.get('ts') || '1');
 const WARP = 6.5; // Sekunden
 
 const settings = loadSettings();
+const music = createMusic();
+const MUSIC_LEVEL = { off: 0, subtle: 1, strong: 2 };
 
 // --- Renderer, Hintergrund (Sterne) und Vordergrund (Station) -----------------
 const canvas = $('#view');
@@ -119,7 +122,8 @@ function makeCtx() {
     get viewH() { return renderer.domElement.height; },
     get time() { return now; },
     hud, note,
-    speedTweak: () => speedTweak,
+    speedTweak: () => speedTweak * music.state.speed,
+    music: music.state,
     px: () => pxRatio,
     steps: () => Math.round(40 + 56 * qualityScale),
     bhSteps: () => Math.round(220 + 180 * qualityScale),
@@ -169,7 +173,7 @@ function nextStop() {
 function updateJourney(dt) {
   if (!current) return;
   const st = current.stop;
-  const scaled = dt * (st.id.startsWith('free') ? 1 : TEMPO[settings.tempo] * speedTweak);
+  const scaled = dt * (st.id.startsWith('free') ? 1 : TEMPO[settings.tempo] * speedTweak * music.state.speed);
   current.t += scaled;
   const done = st.update(scaled, current.t, ctx);
   // Erinnerungstexte
@@ -234,7 +238,7 @@ function setMenu(open) {
   updateHudVisibility();
 }
 
-document.querySelectorAll('.settings select').forEach((sel) => {
+document.querySelectorAll('select[data-key]').forEach((sel) => {
   sel.value = settings[sel.dataset.key];
   sel.addEventListener('change', () => {
     settings[sel.dataset.key] = sel.value;
@@ -248,6 +252,18 @@ function applySettings() {
   applySize();
   if (starfield) starfield.material.uniforms.uSpikes.value = settings.spikes === 'on' ? 1 : 0;
 }
+
+document.querySelectorAll('.music-row button').forEach((b) => b.addEventListener('click', async () => {
+  const status = $('#music-status');
+  try {
+    status.textContent = 'verbinde …';
+    await music.connect(b.dataset.src);
+    status.textContent = b.dataset.src === 'mic' ? '● Mikrofon hört mit' : '● Systemton verbunden';
+    if (settings.music === 'off') { settings.music = 'subtle'; saveSettings(settings); $('select[data-key="music"]').value = 'subtle'; }
+  } catch (e) {
+    status.textContent = b.dataset.src === 'mic' ? 'Kein Zugriff aufs Mikrofon' : 'Kein Ton geteilt – beim Teilen „Systemaudio teilen“ anhaken';
+  }
+}));
 
 async function fullscreen() {
   try {
@@ -332,6 +348,7 @@ function frame(tms) {
   last = tms;
   now += dtReal;
   autoQuality(dtReal);
+  music.update(dtReal, MUSIC_LEVEL[settings.music] || 0, now);
   renderer.clear();
   if (!current) { renderer.render(bgScene, bgCam); return; }
 
@@ -350,12 +367,20 @@ function frame(tms) {
   const exposure = st.exposure ?? 1;
   bgCam.quaternion.copy(camera.quaternion);
   starfield.position.set(-st.bgPos.x, -st.bgPos.y, -st.bgPos.z);
-  starfield.material.uniforms.uExposure.value = exposure;
-  sky.setExposure(exposure);
+  const m = music.state;
+  const boost = 1 + m.glow;
+  starfield.material.uniforms.uExposure.value = exposure * boost;
+  starfield.material.uniforms.uDie.value = st.die ?? 0;
+  sky.setExposure((st.skyExposure ?? exposure) * boost);
+  sky.setIntensity(st.skyIntensity ?? 0.11);
+  // Beat: kurzer Zoom-Impuls
+  const fov = 55 - m.punch * 3.5;
+  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); bgCam.fov = fov; bgCam.updateProjectionMatrix(); }
   if (!st.hideBg) renderer.render(bgScene, bgCam);
   renderer.render(fgScene, camera);
-  if (k > 0) {
-    warp.set(k, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
+  const flash = Math.max(k, music.state.flash);
+  if (flash > 0.001) {
+    warp.set(flash, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
     renderer.render(warp.scene, warp.cam);
   }
   updateHudVisibility();

@@ -20,15 +20,20 @@ function curve(k, a, b, c) {
 }
 
 // ---------------------------------------------------------------- Nebel
-function nebulaStop({ shape, title, sub, notes, ra, dec, pc, duration = 75, path, star, starPulse, bright = 1, stars = 260, spread = [1.6, 1.4, 1.6], starColors, rotate = [0, 0, 0] }) {
+function nebulaStop({ shape, title, sub, notes, ra, dec, pc, bgPos = null, duration = 75, path, star, starPulse, bright = 1, stars = 260, spread = [1.6, 1.4, 1.6], starColors, rotate = [0, 0, 0], skyIntensity, exposure = 0.6, extraStars = null }) {
   let neb, cluster;
   const cam = new V();
   return {
     id: `neb-${shape}`, title, sub, notes, duration,
-    bgPos: bgToward(ra, dec, pc),
-    exposure: 0.6,
+    bgPos: bgPos || bgToward(ra, dec, pc),
+    exposure, skyIntensity,
     init(ctx) {
       ctx.camera.near = 0.001; ctx.camera.far = 100; ctx.camera.updateProjectionMatrix();
+      if (extraStars) {
+        const ex = createClusterStars(extraStars.count, extraStars.spread, 4242, extraStars.colors);
+        ex.material.uniforms.uPx.value = ctx.px();
+        ctx.group.add(ex);
+      }
       neb = createNebula(shape, { star, starPulse, bright });
       neb.mesh.rotation.set(...rotate);
       ctx.group.add(neb.mesh);
@@ -45,7 +50,7 @@ function nebulaStop({ shape, title, sub, notes, ra, dec, pc, duration = 75, path
       const q = lookQuat(cam, target, new V(0, 1, 0));
       if (t < 0.05) ctx.camera.quaternion.copy(q); else ctx.camera.quaternion.slerp(q, 1 - Math.exp(-2 * dt));
       ctx.camera.updateMatrixWorld();
-      neb.update(ctx.camera, ctx.time, ctx.steps());
+      neb.update(ctx.camera, ctx.time, ctx.steps(), ctx.music ? 1 + ctx.music.glow : 1);
       cluster.material.uniforms.uPx.value = ctx.px();
       return t > duration;
     },
@@ -139,6 +144,8 @@ function blackHoleStop(opts) {
       ctx.camera.updateMatrixWorld();
       const u = bh.uniforms;
       u.uMaxSteps.value = ctx.bhSteps();
+      if (disk) u.uDiskBright.value = (disk.bright ?? 1.6) * (1 + (ctx.music ? ctx.music.glow : 0));
+      if (jet) u.uJet.value = jet * (1 + (ctx.music ? ctx.music.glow * 1.5 : 0));
       for (let i = 0; i < sStars; i++) {
         // elliptische Umläufe in verschiedenen Ebenen
         const a = 9 + i * 4, e = 0.5 - i * 0.08, w = 0.6 / Math.pow(a, 1.5);
@@ -216,5 +223,80 @@ export const bhArtStops = [
     bgPos: new V(120, 30, -80), duration: 60, skyIntensity: 0.18, doppler: 0.5, plunge: true,
     disk: { inner: 2.6, outer: 14, bright: 2.2, fall: 1.5 },
     path: BP(0, 4.5, 0.15, 0.05, 30, 1, 1),
+  }),
+];
+
+// ---------------------------------------------------------------- Nebel-Expedition (realistisch)
+export const nebulaRealStops = [
+  () => nebulaStop({
+    shape: 'helix', title: 'Helixnebel', sub: 'NGC 7293 · rund 650 Lj entfernt · knapp 3 Lj Durchmesser',
+    notes: ['Einer der nächsten planetarischen Nebel – die Hülle eines sterbenden Sterns.', 'Die kleinen Knoten am Innenrand sind jeweils etwa so groß wie unser Sonnensystem.'],
+    ra: 337.41, dec: -20.84, pc: 200, duration: 75, bright: 0.85,
+    star: [0.8, 0.9, 1.1], path: NP(1.2, 2.2, 1.15, 0.7, 3.6, 1.6, 2.6), stars: 80,
+  }),
+  () => nebulaStop({
+    shape: 'orion', title: 'Orionnebel', sub: 'M42 · rund 1.350 Lj entfernt · etwa 24 Lj Durchmesser',
+    notes: ['Die nächste große Sternentstehungsregion – mit bloßem Auge im Schwert des Orion sichtbar.', 'Die vier hellen Sterne im Zentrum heißen Trapez.'],
+    ra: 83.82, dec: -5.39, pc: 412, duration: 85, bright: 0.9,
+    star: [0.85, 0.92, 1.1], path: NP(1.2, 2.0, 0.25, 0.1, 3.4, 1.4, 2.4),
+    stars: 160, spread: [1.2, 1.0, 1.0], extraStars: { count: 70, spread: [0.25, 0.22, 0.2], colors: [[0.8, 0.88, 1]] },
+  }),
+  () => nebulaStop({
+    shape: 'horsehead', title: 'Pferdekopfnebel', sub: 'Barnard 33 · rund 1.375 Lj entfernt · der Kopf ist etwa 3,5 Lj hoch',
+    notes: ['Der Kopf ist eine kalte Staubwolke vor leuchtendem Wasserstoff.'],
+    ra: 85.25, dec: -2.46, pc: 420, duration: 75, bright: 0.9,
+    path: NP(1.35, 1.8, 0.08, 0.02, 3.2, 1.7, 2.4, [0, -0.05, 0]), stars: 140,
+  }),
+  () => nebulaStop({
+    shape: 'ring', title: 'Ringnebel', sub: 'M57 · rund 2.570 Lj entfernt · etwa 1 Lj Durchmesser',
+    notes: ['Wir schauen fast genau entlang der Achse in eine Röhre aus Gas.'],
+    ra: 283.4, dec: 33.03, pc: 790, duration: 65, bright: 0.9,
+    star: [0.8, 0.9, 1.1], path: NP(1.0, 1.9, 1.25, 0.9, 3.4, 1.6, 2.6), stars: 60,
+  }),
+];
+
+// ---------------------------------------------------------------- Dark Space (ruhig)
+function driftStop({ title, sub, notes, bgPos, duration = 120, skyIntensity = 0.22, exposure = 0.85 }) {
+  let q0;
+  return {
+    id: 'drift', title, sub, notes, duration, bgPos, skyIntensity, exposure,
+    init(ctx) {
+      ctx.camera.near = 0.001; ctx.camera.far = 10; ctx.camera.updateProjectionMatrix();
+      ctx.camera.position.set(0, 0, 0);
+      q0 = lookQuat(new V(), new V(1, 0.05, 0.3), new V(0, 1, 0));
+    },
+    update(dt, t, ctx) {
+      const yaw = t * 0.012, pitch = Math.sin(t * 0.01) * 0.12;
+      ctx.camera.quaternion.copy(q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, Math.sin(t * 0.007) * 0.05)));
+      this.bgPos.addScaledVector(new V(1, 0, 0.3).normalize(), dt * 0.02);
+      ctx.camera.updateMatrixWorld();
+      return t > duration;
+    },
+  };
+}
+
+export const darkStops = [
+  () => nebulaStop({
+    shape: 'darkcloud', title: 'Dunkelwolke', sub: 'nach dem Vorbild von Barnard 68 · rund 500 Lj entfernt',
+    notes: ['Im Inneren ist es kälter als −260 °C.'],
+    ra: 255.2, dec: -23.8, pc: 150, duration: 110, bright: 1, skyIntensity: 0.3, exposure: 1,
+    path: NP(1.4, 1.9, 0.1, -0.05, 3.2, 2.1, 2.8), stars: 30,
+  }),
+  () => nebulaStop({
+    shape: 'globules', title: 'Bok-Globulen', sub: 'dunkle Klumpen in leuchtendem Gas · künstlerische Darstellung',
+    notes: ['In solchen Klumpen können neue Sterne entstehen.'],
+    ra: 175.5, dec: -63.0, pc: 600, duration: 110, bright: 0.8, skyIntensity: 0.25,
+    path: NP(1.2, 2.0, 0.2, 0.05, 3.0, 1.5, 2.4), stars: 50,
+  }),
+  () => nebulaStop({
+    shape: 'protostar', title: 'Ein Stern wird geboren', sub: 'junger Stern mit Materiestrahlen · künstlerische Darstellung',
+    notes: ['So ähnlich sah es vor 4,6 Milliarden Jahren aus, als unsere Sonne entstand.'],
+    ra: 82.0, dec: -1.0, pc: 400, duration: 110, bright: 1.0, skyIntensity: 0.3,
+    star: [1.0, 0.85, 0.7], path: NP(0.6, 1.4, 0.15, 0.05, 3.2, 1.6, 2.6), stars: 40,
+  }),
+  () => driftStop({
+    title: 'Drift', sub: 'irgendwo in der Milchstraße',
+    notes: ['Nichts tun. Nur treiben.'],
+    bgPos: new V(-60, 8, 40), duration: 140,
   }),
 ];
