@@ -255,7 +255,7 @@ function renderMenu() {
   }
   const btn = $('#start');
   if (!ctx || !ctx.stars) btn.textContent = 'Sternkarte wird geladen …';
-  else btn.textContent = started ? 'Dieses Paket starten' : 'Reise starten';
+  else btn.textContent = started ? 'Stattdessen dieses Paket' : 'Reise starten';
 }
 
 document.querySelectorAll('.mode button').forEach((b) => b.addEventListener('click', () => {
@@ -265,6 +265,11 @@ document.querySelectorAll('.mode button').forEach((b) => b.addEventListener('cli
 function selectedPackage() {
   return selected.startsWith('mix-') ? mixPackage(mode) : packageById(selected);
 }
+
+// Zurück zur laufenden Reise: Knopf, ✕ oder Klick neben das Menü
+$('#resume').addEventListener('click', () => setMenu(false));
+$('#menu-close').addEventListener('click', () => setMenu(false));
+$('#menu').addEventListener('click', (e) => { if (e.target === $('#menu') && started) setMenu(false); });
 
 $('#start').addEventListener('click', () => {
   if (!ctx.stars) return;
@@ -281,6 +286,8 @@ $('#start').addEventListener('click', () => {
 function setMenu(open) {
   menuOpen = open;
   $('#menu').classList.toggle('open', open);
+  $('#resume').hidden = !started;
+  $('#menu-close').hidden = !started;
   if (open) renderMenu(); else bumpControls();
   updateHudVisibility();
 }

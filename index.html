@@ -39,6 +39,7 @@
 
   <div id="menu" class="menu open">
     <div class="panel">
+      <button id="menu-close" class="menu-close" title="Zurück zur Reise (Esc)" hidden>✕</button>
       <h1>Space</h1>
       <p class="tagline">Reisen durch das All – echt, fantastisch oder unheimlich</p>
 
@@ -91,7 +92,10 @@
         </select>
       </div>
 
-      <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
+      <div class="start-row">
+        <button id="resume" class="resume" hidden>▶ Zurück zur Reise</button>
+        <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
+      </div>
 
       <details class="more">
         <summary>Einstellungen</summary>
