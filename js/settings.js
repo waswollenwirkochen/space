@@ -6,7 +6,13 @@ export const DEFAULTS = {
   tempo: 'normal',  // 'slow' | 'normal' | 'fast'
   quality: 'auto',  // 'auto' | '1' | '0.75' | '0.5'
   spikes: 'on',     // Beugungsstrahlen heller Sterne
-  music: 'subtle',  // 'off' | 'subtle' | 'strong' (wirkt nur mit verbundener Musikquelle)
+  music: 'subtle',
+  cinema: 'off',
+  sleep: '0',
+  bortle: '8',
+  sound: 'off',
+  volume: '0.5',
+  skyText: 'Happy Birthday!',  // 'off' | 'subtle' | 'strong' (wirkt nur mit verbundener Musikquelle)
 };
 
 export const TEMPO = { slow: 0.6, normal: 1, fast: 1.8 };

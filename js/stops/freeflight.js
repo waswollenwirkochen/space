@@ -15,7 +15,7 @@ function describe(info) {
   return parts.join(' · ');
 }
 
-export function freeFlight({ duration = Infinity, startName = null, firstTarget = 'Rigil Kentaurus', fantasy = false, route = null, closeChance = 0.7, title = 'Freier Sternflug', sub = 'Von Stern zu Stern durch die Sonnenumgebung', notes = [], id = 'free' } = {}) {
+export function freeFlight({ duration = Infinity, startName = null, firstTarget = 'Rigil Kentaurus', fantasy = false, route = null, closeChance = 0.7, manual = false, title = 'Freier Sternflug', sub = 'Von Stern zu Stern durch die Sonnenumgebung', notes = [], id = 'free' } = {}) {
   let pilot, closeA, closeB, dust, exposure = 1;
   let legPending = false, flyby = false, flybyStar = -1;
   const rel = new THREE.Vector3();
@@ -37,6 +37,7 @@ export function freeFlight({ duration = Infinity, startName = null, firstTarget 
         if (from < 0) from = 0;
       }
       pilot.onLeg = (f, to) => {
+        if (manual) return;
         if (flyby) { legPending = true; return; }
         ctx.hud.announce(pilot.legs <= 1 ? `Start · ${f.name}` : 'Nächstes Ziel', to.name, describe(to));
       };
@@ -55,7 +56,7 @@ export function freeFlight({ duration = Infinity, startName = null, firstTarget 
 
     update(dt, t, ctx) {
       pilot.speedFactor = TEMPO[ctx.settings.tempo] * ctx.speedTweak();
-      pilot.update(dt);
+      if (manual) pilot.manualUpdate(dt, ctx.input()); else pilot.update(dt);
       ctx.camera.position.set(0, 0, 0);
       ctx.camera.quaternion.copy(pilot.quat);
       ctx.camera.updateMatrixWorld();
@@ -96,7 +97,9 @@ export function freeFlight({ duration = Infinity, startName = null, firstTarget 
       }
       const shown = near || pilot.to;
       const dShown = Math.max(pilot.pos.distanceTo(shown.pos) - shown.radius, 0);
-      ctx.hud.live(`Entfernung ${formatDist(dShown)} · Geschwindigkeit ${formatSpeed(pilot.speed)}`);
+      ctx.hud.live(manual
+        ? `Nächster Stern: ${pilot.to.name} · ${formatDist(dShown)} · ${formatSpeed(pilot.speed)}`
+        : `Entfernung ${formatDist(dShown)} · Geschwindigkeit ${formatSpeed(pilot.speed)}`);
       return t > duration || (pilot.routeFinished && !flyby);
     },
 

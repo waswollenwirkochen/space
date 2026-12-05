@@ -135,6 +135,32 @@ export class Autopilot {
     return cand[cand.length - 1][0];
   }
 
+  // Handsteuerung: inp = { yaw, pitch, roll, throttle } jeweils -1..1
+  manualUpdate(dt, inp) {
+    if (dt <= 0) return;
+    if (!this.manualSpeed) this.manualSpeed = Math.max(this.speed, 2e-6);
+    this.manualSpeed = Math.min(Math.max(this.manualSpeed * Math.exp(inp.throttle * 1.4 * dt), 1e-8), 25);
+    this.speed = this.manualSpeed;
+    const rot = new THREE.Quaternion().setFromEuler(new THREE.Euler(inp.pitch * 0.9 * dt, -inp.yaw * 0.9 * dt, -inp.roll * 1.2 * dt, 'YXZ'));
+    this.quat.multiply(rot).normalize();
+    this.dir.set(0, 0, -1).applyQuaternion(this.quat);
+    this.pos.addScaledVector(this.dir, this.speed * dt);
+    for (const s of [this.from, this.to]) {
+      const rel = this.pos.clone().sub(s.pos);
+      if (rel.length() < s.radius * 3) this.pos.copy(s.pos).addScaledVector(rel.normalize(), s.radius * 3);
+    }
+    this._near = (this._near || 0) - dt;
+    if (this._near <= 0) {
+      this._near = 0.8;
+      let best = -1, bd = Infinity;
+      for (const m of this.meta) {
+        const d = this.starPos(m[0], this._tmp).distanceToSquared(this.pos);
+        if (d < bd) { bd = d; best = m[0]; }
+      }
+      if (best >= 0 && best !== this.to.index) { this.from = this.to; this.to = this.starInfo(best); }
+    }
+  }
+
   skip() {
     this.from = this.to;
     this.setTarget(this.pick());

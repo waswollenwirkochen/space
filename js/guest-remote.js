@@ -24,6 +24,11 @@ document.body.innerHTML = `
       </div>
       <div class="rm-fxinfo"></div>
     </section>
+    <section>
+      <div class="rm-label">Einen Stern nach dir benennen</div>
+      <form class="rm-name"><input maxlength="24" placeholder="Dein Name" autocomplete="off"><button>★</button></form>
+      <div class="rm-nameinfo"></div>
+    </section>
   </main>`;
 
 const $ = (s) => document.querySelector(s);
@@ -71,5 +76,16 @@ document.querySelectorAll('.rm-fx button').forEach((b) => b.addEventListener('cl
   conn?.send({ t: 'fx', kind: b.dataset.fx });
   if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
 }));
+
+$('.rm-name').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = $('.rm-name input');
+  const name = inp.value.trim();
+  if (!name || !conn) return;
+  conn.send({ t: 'name', name });
+  inp.value = '';
+  $('.rm-nameinfo').textContent = 'Schau auf den Bildschirm ✨';
+  setTimeout(() => { $('.rm-nameinfo').textContent = ''; }, 8000);
+});
 
 if (hostId) connect(); else $('.rm-status').textContent = 'Kein Gastcode gefunden.';

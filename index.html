@@ -25,10 +25,12 @@
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="sleep" class="sleep"></div>
 
   <div id="controls" class="controls">
     <button data-act="pause" title="Pause (Leertaste)">❚❚</button>
     <button data-act="skip" title="Nächstes Ziel (N)">⏭</button>
+    <button data-act="photo" title="Bild in 4K speichern (P)">◉</button>
     <button data-act="fullscreen" title="Vollbild (F)">⛶</button>
     <button data-act="menu" title="Menü (M)">☰</button>
   </div>
@@ -61,6 +63,23 @@
         <span class="music-label">Gäste</span>
         <button id="guest-toggle">Gästemodus starten</button>
         <span id="guest-status" class="music-status"></span>
+      </div>
+      <div class="music-row">
+        <span class="music-label">Klang</span>
+        <select data-key="sound" class="music-select">
+          <option value="off">Eigener Klang aus</option>
+          <option value="on">Eigener Klang an</option>
+        </select>
+        <select data-key="volume" class="music-select">
+          <option value="0.25">leise</option>
+          <option value="0.5">mittel</option>
+          <option value="0.85">laut</option>
+        </select>
+      </div>
+      <div class="music-row">
+        <span class="music-label">Schrift</span>
+        <input id="skytext-input" class="sky-input" maxlength="40" placeholder="Text am Sternenhimmel">
+        <button id="skytext-show">Am Himmel zeigen</button>
       </div>
 
       <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
@@ -95,6 +114,30 @@
               <option value="off">Aus</option>
             </select>
           </label>
+          <label>Kino-Modus
+            <select data-key="cinema">
+              <option value="off">Aus</option>
+              <option value="on">An (Balken, keine Texte)</option>
+            </select>
+          </label>
+          <label>Sleep-Timer
+            <select data-key="sleep">
+              <option value="0">Aus</option>
+              <option value="15">15 Minuten</option>
+              <option value="30">30 Minuten</option>
+              <option value="60">1 Stunde</option>
+              <option value="90">1,5 Stunden</option>
+            </select>
+          </label>
+          <label>Lichtverschmutzung (Himmel über Leipzig)
+            <select data-key="bortle">
+              <option value="9">Bortle 9 – Innenstadt</option>
+              <option value="8">Bortle 8 – Stadt</option>
+              <option value="7">Bortle 7 – Vorstadt</option>
+              <option value="5">Bortle 5 – Stadtrand</option>
+              <option value="4">Bortle 4 – ländlich</option>
+            </select>
+          </label>
           <label>Bildqualität
             <select data-key="quality">
               <option value="auto">Automatisch</option>
@@ -105,7 +148,7 @@
           </label>
         </div>
         <p class="keys"><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächste Station ·
-           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü · <kbd>G</kbd> QR-Code ein/aus</p>
+           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü · <kbd>G</kbd> QR-Code ein/aus · <kbd>K</kbd> Kino-Modus · <kbd>P</kbd> 4K-Bild · <kbd>B</kbd> Sternenschrift<br>Selbst fliegen: <kbd>W</kbd>/<kbd>S</kbd> Tempo · <kbd>A</kbd>/<kbd>D</kbd> bzw. Pfeile lenken · <kbd>Q</kbd>/<kbd>E</kbd> rollen · Gamepad geht auch</p>
       </details>
 
       <p class="credits">

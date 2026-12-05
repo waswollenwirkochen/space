@@ -7,7 +7,7 @@ import { Peer, qrcode } from '../vendor/guest-libs.min.js';
 const ROUND = 75;      // Sekunden pro Abstimmung
 const FX_COOLDOWN = 8; // Sekunden pro Gast
 
-export function createGuestHost({ getOptions, getNow, onWinner, onFx, getStatus }) {
+export function createGuestHost({ getOptions, getNow, onWinner, onFx, onName, getStatus }) {
   let peer = null;
   const conns = new Map(); // id -> { conn, vote, lastFx }
   let options = [], roundEnd = 0, active = false, timer = 0;
@@ -103,6 +103,10 @@ export function createGuestHost({ getOptions, getNow, onWinner, onFx, getStatus 
             if (!g || !m) return;
             if (m.t === 'vote' && options.some((o) => o.id === m.id)) g.vote = m.id;
             if (m.t === 'fx' && getNow() - g.lastFx >= FX_COOLDOWN) { g.lastFx = getNow(); onFx(m.kind); }
+            if (m.t === 'name' && typeof m.name === 'string' && getNow() - (g.lastName || -99) >= 30) {
+              const name = m.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
+              if (name) { g.lastName = getNow(); onName(name); }
+            }
             tick();
           });
           conn.on('close', () => { conns.delete(conn.peer); });

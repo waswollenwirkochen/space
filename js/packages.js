@@ -4,6 +4,7 @@ import { iconStops, bhRealStops, bhArtStops, nebulaRealStops, darkStops } from '
 import { angstStops } from './stops/angst.js';
 import { exoStops } from './stops/exo.js';
 import { crazyStops, galacticStops } from './stops/crazy.js';
+import { localSkyStop } from './stops/localsky.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -11,6 +12,8 @@ export const PACKAGES = [
   // --- Realistisch
   { id: 'solar', mode: 'real', name: 'Sonnensystem', desc: 'Grand Tour von der Sonne bis Pluto – Planeten an ihren heutigen Positionen', mins: 14, stops: solarStops },
   { id: 'free', mode: 'real', name: 'Freier Sternflug', desc: 'Endlos von Stern zu Stern durch 109.000 echte Sterne', mins: '∞', stops: [() => freeFlight()], endless: true },
+  { id: 'home', mode: 'real', name: 'Himmel über Leipzig', desc: 'Der echte Sternhimmel von jetzt – erst mit, dann ohne Lichtverschmutzung. Dann heben wir ab.', mins: 6, stops: [() => localSkyStop(), () => freeFlight({ duration: 240 })] },
+  { id: 'manual', mode: 'real', name: 'Selbst fliegen', desc: 'Steuern mit Tastatur oder Gamepad durch 109.000 echte Sterne', mins: '∞', endless: true, stops: [() => freeFlight({ id: 'manual', manual: true, title: 'Selbst fliegen', notes: ['W/S: Tempo · A/D oder Pfeile: lenken · Q/E: rollen'] })] },
   { id: 'bh-real', mode: 'real', name: 'Schwarze Löcher', desc: 'Gaia BH1, Gaia BH3, Cygnus X-1 – echte Lichtablenkung', mins: 4, stops: bhRealStops },
   { id: 'neighbors', mode: 'real', name: 'Nachbarsterne', desc: 'Alpha Centauri, Proxima, Barnards Stern, Sirius, Epsilon Eridani, Tau Ceti …', mins: 18, stops: [() => freeFlight({
     id: 'route-neighbors', title: 'Nachbarsterne', sub: 'Die nächsten Sterne um die Sonne',
