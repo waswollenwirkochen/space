@@ -70,11 +70,6 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
 .keys { margin: 12px 0 0; color: #9fb0cc; font-size: 13px; line-height: 1.8; }
 .more { margin-top: 16px; color: #9fb0cc; font-size: 14px; }
 .more summary { cursor: pointer; }
-.mode { display: flex; justify-content: center; gap: 6px; margin: 0 auto 16px; padding: 4px; width: fit-content;
-  border-radius: 999px; background: rgba(255,255,255,.06); }
-.mode button { border: 0; background: transparent; color: #9fb0cc; padding: 9px 22px; border-radius: 999px;
-  font-size: 15px; cursor: pointer; letter-spacing: .03em; }
-.mode button.active { background: rgba(200,215,255,.18); color: #fff; }
 .packages { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; }
 .pkg { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 13px 14px; border-radius: 14px;
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); color: #e8ecf4; cursor: pointer;
@@ -158,8 +153,6 @@ body.cinema::after { bottom: 0; }
 .rm-name button { width: 56px; border-radius: 12px; border: 0; font-size: 22px; background: linear-gradient(135deg, #cfe0ff, #8fb2ff); color: #071022; }
 .rm-nameinfo { font-size: 13px; color: #8fd0a8; margin-top: 6px; min-height: 1em; }
 
-.rm-summon { grid-column: 1 / 3; background: linear-gradient(135deg, #3a1030, #7a1f4f) !important; color: #ffd6e8 !important; }
-.mode button[data-mode="horror"].active { background: rgba(160, 40, 90, .35); }
 
 .panel { position: relative; }
 .start-row { display: flex; gap: 10px; }

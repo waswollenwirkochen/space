@@ -2,7 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { createBody, orbitPoint, lookQuat, ease } from '../bodies.js';
 import { createCloseStar } from '../closestar.js';
 import { planetPos, moonPosFromEarth, raDecToScene, julianDay, AU } from '../astro.js';
-import { createMarker } from '../cosmos.js';
+import { createMarker } from '../marker.js';
 
 // Paket „Sonnensystem – Grand Tour“ (realistisch).
 // Einheiten: 1 = 1000 km. Positionen und Beleuchtung gelten für das heutige Datum.
@@ -223,11 +223,6 @@ export const solarStops = [
     path: P(-1.9, -0.2, 0.25, 0.05, 6, 2.1, 4),
   }),
   () => systemStop({
-    focus: 'ceres', title: 'Ceres im Asteroidengürtel', sub: `Durchmesser 940 km · ${auOf('ceres')} AE von der Sonne`,
-    notes: ['Zwischen zwei Asteroiden liegen meist Hunderttausende Kilometer – der Gürtel ist fast leer.'],
-    duration: 45, path: P(-1.5, 0.0, 0.2, 0.1, 7, 2.5, 5),
-  }),
-  () => systemStop({
     focus: 'jupiter', also: ['io', 'europa', 'ganymede', 'callisto'], title: 'Jupiter',
     sub: `Durchmesser 139.820 km · ${auOf('jupiter')} AE von der Sonne`,
     notes: ['In Jupiter passt die Erde rund 1.300-mal.', 'Der Große Rote Fleck ist ein Sturm, größer als die Erde.'],
@@ -247,11 +242,6 @@ export const solarStops = [
     focus: 'neptune', also: ['triton'], title: 'Neptun', sub: `Durchmesser 49.244 km · ${auOf('neptune')} AE von der Sonne`,
     notes: ['Auf Neptun wehen die schnellsten Winde des Sonnensystems – über 2.000 km/h.'],
     path: P(-1.8, -0.2, 0.2, 0.1, 6, 2.3, 4),
-  }),
-  () => systemStop({
-    focus: 'pluto', also: ['charon'], title: 'Pluto & Charon', sub: `Durchmesser 2.377 km · ${auOf('pluto')} AE von der Sonne`,
-    notes: ['Das Sonnenlicht ist bis hierher rund fünfeinhalb Stunden unterwegs.'],
-    duration: 50, path: P(-1.7, -0.2, 0.25, 0.1, 8, 2.6, 5),
   }),
   () => systemStop({
     focus: 'neptune', title: 'Blick zurück', sub: 'Die Sonne aus rund 45 AE Entfernung',

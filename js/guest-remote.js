@@ -21,7 +21,6 @@ document.body.innerHTML = `
       <div class="rm-fx">
         <button data-fx="flash">✨ Lichtblitz</button>
         <button data-fx="warp">🚀 Warp-Schub</button>
-        <button class="rm-summon" data-summon>👁 Etwas herbeirufen</button>
       </div>
       <div class="rm-fxinfo"></div>
     </section>
@@ -61,7 +60,7 @@ function render() {
     const n = state.votes[o.id] || 0;
     const w = total ? Math.round((n / total) * 100) : 0;
     return `<button class="rm-opt${state.mine === o.id ? ' mine' : ''}" data-id="${o.id}">
-      <span class="rm-opt-name">${o.name}</span><span class="rm-opt-mode">${o.mode === 'real' ? 'realistisch' : 'fantastisch'}</span>
+      <span class="rm-opt-name">${o.name}</span>
       <span class="rm-opt-n">${n}</span><span class="rm-opt-bar" style="width:${w}%"></span></button>`;
   }).join('');
   document.querySelectorAll('.rm-opt').forEach((b) => b.addEventListener('click', () => {
@@ -70,13 +69,10 @@ function render() {
   }));
   const wait = state.fxIn || 0;
   document.querySelectorAll('.rm-fx button[data-fx]').forEach((b) => { b.disabled = wait > 0; });
-  const sb = document.querySelector('.rm-summon');
-  if (sb) { sb.disabled = (state.summonIn || 0) > 0; sb.textContent = state.summonIn > 0 ? `👁 noch ${state.summonIn} s` : '👁 Etwas herbeirufen'; }
   $('.rm-fxinfo').textContent = wait > 0 ? `Nächster Effekt in ${wait} s` : '';
 }
 
 document.querySelectorAll('.rm-fx button').forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.summon !== undefined) { conn?.send({ t: 'summon' }); if (navigator.vibrate) navigator.vibrate([80, 60, 200]); return; }
   conn?.send({ t: 'fx', kind: b.dataset.fx });
   if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
 }));
