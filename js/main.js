@@ -60,14 +60,16 @@ window.addEventListener('resize', applySize);
 // Sternhimmel von einem Ort aus in eine Würfeltextur rendern (für Lichtablenkung)
 const cubeRTs = [];
 function captureSky(pcPos, intensity = null, slot = 0) {
-  if (!cubeRTs[slot]) cubeRTs[slot] = new THREE.WebGLCubeRenderTarget(1024, { generateMipmaps: false });
+  // 2048er-Würfel: ein Texel ≈ 0,044°, also etwa ein Bildschirmpixel auf dem Fernseher
+  const size = Math.min(2048, renderer.capabilities.maxCubemapSize || 2048);
+  if (!cubeRTs[slot]) cubeRTs[slot] = new THREE.WebGLCubeRenderTarget(size, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   const cubeRT = cubeRTs[slot];
   const cubeCam = new THREE.CubeCamera(0.001, 10, cubeRT);
   starfield.position.set(-pcPos.x, -pcPos.y, -pcPos.z);
   const u = starfield.material.uniforms;
   const prevPx = u.uPx.value, prevExp = u.uExposure.value;
-  u.uPx.value = 1.4; u.uExposure.value = 1;
-  sky.setPx(1.4); sky.setExposure(1);
+  u.uPx.value = 1.0; u.uExposure.value = 1;
+  sky.setPx(1.0); sky.setExposure(1);
   const prevI = sky.intensity();
   if (intensity !== null) sky.setIntensity(intensity);
   cubeCam.update(renderer, bgScene);
