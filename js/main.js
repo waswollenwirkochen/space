@@ -1,104 +1,96 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { loadStars, createStarfield } from './starfield.js';
 import { createSky } from './milkyway.js';
-import { createCloseStar } from './closestar.js';
-import { createDust } from './dust.js';
-import { Autopilot } from './autopilot.js';
-import { formatDist, formatSpeed } from './format.js';
-import { loadSettings, saveSettings, TEMPO, DUST } from './settings.js';
+import { createWarp } from './warp.js';
+import { loadSettings, saveSettings, TEMPO } from './settings.js';
+import { PACKAGES, packageById, mixPackage, packageSequence } from './packages.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const TIMESCALE = parseFloat(params.get('ts') || '1');
+const WARP = 6.5; // Sekunden
 
 const settings = loadSettings();
 
-// --- Renderer & Szene -------------------------------------------------------
+// --- Renderer, Hintergrund (Sterne) und Vordergrund (Station) -----------------
 const canvas = $('#view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.autoClear = false;
 renderer.setClearColor(0x000000, 1);
-const scene = new THREE.Scene();
+
+const bgScene = new THREE.Scene();
+const bgCam = new THREE.PerspectiveCamera(55, 1, 0.001, 10);
+const fgScene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.001, 10);
-camera.position.set(0, 0, 0);
+const warp = createWarp();
 
 const gl = renderer.getContext();
 const maxPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
 
 const sky = createSky();
-scene.add(sky.group);
-const dust = createDust();
-scene.add(dust.object);
-const closeA = createCloseStar();
-const closeB = createCloseStar();
-scene.add(closeA.mesh, closeB.mesh);
-
-let qualityScale = settings.quality === 'auto' ? 1 : parseFloat(settings.quality);
+bgScene.add(sky.group);
 let starfield = null;
-let pilot = null;
+let qualityScale = settings.quality === 'auto' ? 1 : parseFloat(settings.quality);
+let pxRatio = 1;
 
 function applySize() {
   const w = window.innerWidth, h = window.innerHeight;
-  const px = Math.min(window.devicePixelRatio || 1, 2) * qualityScale;
-  renderer.setPixelRatio(px);
+  pxRatio = Math.min(window.devicePixelRatio || 1, 2) * qualityScale;
+  renderer.setPixelRatio(pxRatio);
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  sky.setPx(px);
+  for (const c of [camera, bgCam]) { c.aspect = w / h; c.updateProjectionMatrix(); }
+  sky.setPx(pxRatio);
   if (starfield) {
-    starfield.material.uniforms.uPx.value = px;
-    starfield.material.uniforms.uMaxSize.value = Math.min(maxPoint, 150 * px);
+    starfield.material.uniforms.uPx.value = pxRatio;
+    starfield.material.uniforms.uMaxSize.value = Math.min(maxPoint, 150 * pxRatio);
   }
 }
 window.addEventListener('resize', applySize);
 
-// --- Einstellungen im Menü ----------------------------------------------------
-document.querySelectorAll('.settings select').forEach((sel) => {
-  sel.value = settings[sel.dataset.key];
-  sel.addEventListener('change', () => {
-    settings[sel.dataset.key] = sel.value;
-    saveSettings(settings);
-    applySettings();
-  });
-});
-
-let speedTweak = 1;
-function applySettings() {
-  if (settings.quality !== 'auto') qualityScale = parseFloat(settings.quality);
-  applySize();
-  if (pilot) pilot.speedFactor = TEMPO[settings.tempo] * speedTweak;
-  if (starfield) starfield.material.uniforms.uSpikes.value = settings.spikes === 'on' ? 1 : 0;
-  updateHudVisibility();
+// Sternhimmel von einem Ort aus in eine Würfeltextur rendern (für Lichtablenkung)
+let cubeRT = null;
+function captureSky(pcPos, intensity = null) {
+  if (!cubeRT) cubeRT = new THREE.WebGLCubeRenderTarget(1024, { generateMipmaps: false });
+  const cubeCam = new THREE.CubeCamera(0.001, 10, cubeRT);
+  starfield.position.set(-pcPos.x, -pcPos.y, -pcPos.z);
+  const u = starfield.material.uniforms;
+  const prevPx = u.uPx.value, prevExp = u.uExposure.value;
+  u.uPx.value = 1.4; u.uExposure.value = 1;
+  sky.setPx(1.4); sky.setExposure(1);
+  const prevI = sky.intensity();
+  if (intensity !== null) sky.setIntensity(intensity);
+  cubeCam.update(renderer, bgScene);
+  u.uPx.value = prevPx; u.uExposure.value = prevExp;
+  sky.setPx(pxRatio);
+  sky.setIntensity(prevI);
+  return cubeRT.texture;
 }
 
-// --- HUD ----------------------------------------------------------------------
-const hud = { el: $('#hud'), phase: $('#hud-phase'), name: $('#hud-name'), sub: $('#hud-sub'), live: $('#hud-live') };
-let hudUntil = 0;
-let hudFlyby = false;
-let hudFlybyStar = -1;
-let now = 0;
-
-function describe(info) {
-  const parts = [];
-  if (info.desig) parts.push(info.desig);
-  if (info.spect) parts.push(`Spektraltyp ${info.spect}`);
-  if (info.index !== 0) parts.push(`${formatDist(info.distSun)} von der Sonne`);
-  return parts.join(' · ');
-}
-
-let legPending = false;
-function showLeg(from, to) {
-  // während eines Vorbeiflugs erst danach das neue Ziel ankündigen
-  if (hudFlyby) { legPending = true; return; }
-  legPending = false;
-  hud.phase.textContent = pilot.legs <= 1 ? `Start · ${from.name}` : 'Nächstes Ziel';
-  hud.name.textContent = to.name;
-  hud.sub.textContent = describe(to);
-  hudUntil = now + 14;
-}
-
+// --- HUD und Einblendungen ------------------------------------------------------
+const hudEl = { el: $('#hud'), phase: $('#hud-phase'), name: $('#hud-name'), sub: $('#hud-sub'), live: $('#hud-live') };
+let now = 0, hudUntil = 0, hudHeld = false;
+const hud = {
+  announce(phase, name, sub, secs = 14) {
+    hudEl.phase.textContent = phase; hudEl.name.textContent = name; hudEl.sub.textContent = sub || '';
+    hudUntil = now + secs;
+  },
+  hold(phase, name, sub) { hudEl.phase.textContent = phase; hudEl.name.textContent = name; hudEl.sub.textContent = sub || ''; hudHeld = true; },
+  release() { hudHeld = false; },
+  live(text) { hudEl.live.textContent = text; },
+};
 function updateHudVisibility() {
-  const show = settings.hud === 'on' || (settings.hud === 'auto' && (now < hudUntil || hudFlyby));
-  hud.el.classList.toggle('show', show && started && !menuOpen);
+  const show = settings.hud === 'on' || (settings.hud === 'auto' && (now < hudUntil || hudHeld));
+  hudEl.el.classList.toggle('show', show && started && !menuOpen && warpT < 0);
+}
+
+let noteTimer = 0;
+function note(text) {
+  if (settings.hud === 'off' || !started) return;
+  const n = $('#note');
+  n.textContent = text;
+  n.classList.add('show');
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => n.classList.remove('show'), 9000);
 }
 
 let toastTimer = 0;
@@ -110,16 +102,151 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-// --- Menü, Steuerung ----------------------------------------------------------
+// --- Reise: Stationen nacheinander, Warp dazwischen ----------------------------
+let speedTweak = 1;
+let ctx = null;
+let seq = null;         // Generator der Stationen
+let current = null;     // { stop, item, group, t, notesShown }
+let warpT = -1;         // >= 0 während eines Warps
+let pendingSwap = false;
+let currentPkg = null;
+
+function makeCtx() {
+  return {
+    stars: null, meta: null, settings, camera,
+    group: null,
+    get starUniforms() { return starfield.material.uniforms; },
+    get viewH() { return renderer.domElement.height; },
+    get time() { return now; },
+    hud, note,
+    speedTweak: () => speedTweak,
+    px: () => pxRatio,
+    steps: () => Math.round(40 + 56 * qualityScale),
+    bhSteps: () => Math.round(220 + 180 * qualityScale),
+    captureSky,
+    debug: {},
+  };
+}
+
+function startStop(item) {
+  if (current) {
+    current.stop.dispose?.(ctx);
+    fgScene.remove(current.group);
+    disposeGroup(current.group);
+  }
+  const group = new THREE.Group();
+  fgScene.add(group);
+  ctx.group = group;
+  const stop = item.factory();
+  stop.init(ctx);
+  current = { stop, item, group, t: 0, notesShown: 0 };
+  if (!stop.id.startsWith('free')) {
+    const phase = item.total > 1 ? `${item.pkg.name} · ${item.index + 1}/${item.total}` : item.pkg.name;
+    hud.announce(phase, stop.title, stop.sub);
+  }
+  ctx.debug.stop = stop;
+}
+
+function disposeGroup(g) {
+  g.traverse((o) => {
+    o.geometry?.dispose?.();
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+  });
+}
+
+function playPackage(pkg) {
+  currentPkg = pkg;
+  seq = packageSequence(pkg);
+  if (current) { warpT = 0; pendingSwap = true; } else startStop(seq.next().value);
+}
+
+function nextStop() {
+  if (warpT >= 0) return;
+  warpT = 0;
+  pendingSwap = true;
+}
+
+function updateJourney(dt) {
+  if (!current) return;
+  const st = current.stop;
+  const scaled = dt * (st.id.startsWith('free') ? 1 : TEMPO[settings.tempo] * speedTweak);
+  current.t += scaled;
+  const done = st.update(scaled, current.t, ctx);
+  // Erinnerungstexte
+  const notes = st.notes || [];
+  const dur = st.duration === Infinity ? 1e9 : st.duration;
+  const due = [Math.min(18, dur * 0.25), dur * 0.62];
+  if (current.notesShown < Math.min(notes.length, 2) && current.t > due[current.notesShown]) {
+    note(notes[current.notesShown]);
+    current.notesShown++;
+  }
+  if (done && warpT < 0) nextStop();
+}
+
+// --- Menü ----------------------------------------------------------------------
 let menuOpen = true;
 let started = false;
 let paused = false;
+let mode = settings.mode || 'real';
+let selected = settings.pkg || 'solar';
+
+function renderMenu() {
+  document.querySelectorAll('.mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  const list = $('#packages');
+  list.innerHTML = '';
+  const items = [{ id: `mix-${mode}`, name: 'Endlos-Mix', desc: 'Alle fertigen Pakete in zufälliger Reihenfolge', mins: '∞', ready: true }]
+    .concat(PACKAGES.filter((p) => p.mode === mode).map((p) => ({ ...p, ready: !!p.stops })));
+  if (!items.some((i) => i.id === selected && i.ready)) selected = items[1]?.ready ? items[1].id : items[0].id;
+  for (const p of items) {
+    const b = document.createElement('button');
+    b.className = 'pkg' + (p.id === selected ? ' sel' : '') + (p.ready ? '' : ' soon');
+    b.innerHTML = `<span class="pkg-name">${p.name}</span><span class="pkg-desc">${p.desc}</span>`
+      + `<span class="pkg-meta">${p.ready ? (p.mins === '∞' ? 'endlos' : `ca. ${p.mins} min`) : 'bald'}</span>`;
+    if (p.ready) b.addEventListener('click', () => { selected = p.id; settings.pkg = selected; saveSettings(settings); renderMenu(); });
+    list.appendChild(b);
+  }
+  const btn = $('#start');
+  if (!ctx || !ctx.stars) btn.textContent = 'Sternkarte wird geladen …';
+  else btn.textContent = started ? 'Dieses Paket starten' : 'Reise starten';
+}
+
+document.querySelectorAll('.mode button').forEach((b) => b.addEventListener('click', () => {
+  mode = b.dataset.mode; settings.mode = mode; saveSettings(settings); renderMenu();
+}));
+
+function selectedPackage() {
+  return selected.startsWith('mix-') ? mixPackage(mode) : packageById(selected);
+}
+
+$('#start').addEventListener('click', () => {
+  if (!ctx.stars) return;
+  started = true;
+  playPackage(selectedPackage());
+  if (!document.fullscreenElement) fullscreen();
+  keepAwake();
+  setMenu(false);
+});
 
 function setMenu(open) {
   menuOpen = open;
   $('#menu').classList.toggle('open', open);
+  if (open) renderMenu(); else bumpControls();
   updateHudVisibility();
-  if (!open) bumpControls();
+}
+
+document.querySelectorAll('.settings select').forEach((sel) => {
+  sel.value = settings[sel.dataset.key];
+  sel.addEventListener('change', () => {
+    settings[sel.dataset.key] = sel.value;
+    saveSettings(settings);
+    applySettings();
+  });
+});
+
+function applySettings() {
+  if (settings.quality !== 'auto') qualityScale = parseFloat(settings.quality);
+  applySize();
+  if (starfield) starfield.material.uniforms.uSpikes.value = settings.spikes === 'on' ? 1 : 0;
 }
 
 async function fullscreen() {
@@ -129,27 +256,18 @@ async function fullscreen() {
   } catch { /* nicht unterstützt */ }
 }
 
-let wakeLock = null;
 async function keepAwake() {
   try {
-    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-      wakeLock = await navigator.wakeLock.request('screen');
-    }
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen');
   } catch { /* egal */ }
 }
 document.addEventListener('visibilitychange', () => { if (started && document.visibilityState === 'visible') keepAwake(); });
 
-$('#start').addEventListener('click', () => {
-  if (!started) { started = true; showLeg(pilot.from, pilot.to); }
-  $('#start').textContent = 'Weiterreisen';
-  if (!document.fullscreenElement) fullscreen();
-  keepAwake();
-  setMenu(false);
-});
-
 function act(a) {
   if (a === 'pause') { paused = !paused; toast(paused ? 'Pause' : 'Weiter'); }
-  if (a === 'skip' && pilot) { pilot.skip(); toast('Neues Ziel'); }
+  if (a === 'skip' && current) {
+    if (current.stop.skip) { current.stop.skip(); toast('Neues Ziel'); } else { nextStop(); toast('Weiter zur nächsten Station'); }
+  }
   if (a === 'fullscreen') fullscreen();
   if (a === 'menu') setMenu(!menuOpen);
   if (a === 'hud') {
@@ -158,11 +276,9 @@ function act(a) {
     saveSettings(settings);
     $('select[data-key="hud"]').value = settings.hud;
     toast({ auto: 'Infos bei Ankunft', on: 'Infos immer', off: 'Infos aus' }[settings.hud]);
-    updateHudVisibility();
   }
   if (a === 'faster' || a === 'slower') {
     speedTweak = Math.min(Math.max(speedTweak * (a === 'faster' ? 1.25 : 0.8), 0.3), 4);
-    applySettings();
     toast(`Tempo × ${speedTweak.toLocaleString('de-DE', { maximumFractionDigits: 2 })}`);
   }
 }
@@ -194,7 +310,7 @@ function bumpControls() {
 window.addEventListener('mousemove', bumpControls);
 window.addEventListener('touchstart', bumpControls, { passive: true });
 
-// --- Automatische Qualität ----------------------------------------------------
+// --- Automatische Qualität ------------------------------------------------------
 let fpsFrames = 0, fpsTime = 0;
 function autoQuality(dtReal) {
   if (settings.quality !== 'auto') return;
@@ -203,98 +319,78 @@ function autoQuality(dtReal) {
   const fps = fpsFrames / fpsTime;
   fpsFrames = 0; fpsTime = 0;
   let next = qualityScale;
-  if (fps < 45) next = Math.max(0.5, qualityScale - 0.15);
-  else if (fps > 58 && qualityScale < 1) next = Math.min(1, qualityScale + 0.1);
+  if (fps < 42) next = Math.max(0.45, qualityScale - 0.15);
+  else if (fps > 57 && qualityScale < 1) next = Math.min(1, qualityScale + 0.1);
   if (next !== qualityScale) { qualityScale = next; applySize(); }
 }
 
-// --- Hauptschleife ------------------------------------------------------------
-const rel = new THREE.Vector3();
-const camDir = new THREE.Vector3();
+// --- Hauptschleife --------------------------------------------------------------
 let last = performance.now();
-
-function frame(t) {
+function frame(tms) {
   requestAnimationFrame(frame);
-  const dtReal = Math.min((t - last) / 1000, 0.1);
-  last = t;
+  const dtReal = Math.min((tms - last) / 1000, 0.1);
+  last = tms;
   now += dtReal;
   autoQuality(dtReal);
-  if (!pilot) { renderer.render(scene, camera); return; }
+  renderer.clear();
+  if (!current) { renderer.render(bgScene, bgCam); return; }
 
-  // vor dem Start: ruhiges Dahingleiten hinter dem Menü
-  const scale = started ? 1 : 0.25;
-  const dt = paused ? 0 : dtReal * TIMESCALE * scale;
-  pilot.update(dt);
+  const dt = paused ? 0 : dtReal * TIMESCALE * (started ? 1 : 0.25);
 
-  camera.quaternion.copy(pilot.quat);
-  camera.updateMatrixWorld();
-  camera.getWorldDirection(camDir);
-  starfield.position.set(-pilot.pos.x, -pilot.pos.y, -pilot.pos.z);
+  let k = 0;
+  if (warpT >= 0) {
+    warpT += paused ? 0 : dtReal * Math.min(TIMESCALE, 3);
+    k = Math.sin(Math.min(warpT / WARP, 1) * Math.PI);
+    if (pendingSwap && warpT >= WARP / 2) { pendingSwap = false; startStop(seq.next().value); }
+    if (warpT >= WARP) warpT = -1;
+  }
+  updateJourney(dt);
 
-  // Nahansicht der beiden aktuellen Sterne + Blendung
-  const H = renderer.domElement.height;
-  let glare = 0;
-  const u = starfield.material.uniforms;
-  [[closeA, pilot.from, 'A'], [closeB, pilot.to, 'B']].forEach(([cs, s, slot]) => {
-    rel.copy(s.pos).sub(pilot.pos);
-    const fade = cs.update(rel, s.radius, s.rgb, camera, H, now, (s.index % 97) * 1.37);
-    u['uHide' + slot].value = s.index;
-    u['uHideFade' + slot].value = 1 - fade;
-    const d = rel.length();
-    const app = s.radius / d;
-    const inView = THREE.MathUtils.smoothstep(rel.dot(camDir) / d, -0.1, 0.7);
-    glare += Math.pow(app * 250, 1.5) * inView;
-  });
-  const exposure = 1 / (1 + glare);
-  u.uExposure.value = exposure;
+  const st = current.stop;
+  const exposure = st.exposure ?? 1;
+  bgCam.quaternion.copy(camera.quaternion);
+  starfield.position.set(-st.bgPos.x, -st.bgPos.y, -st.bgPos.z);
+  starfield.material.uniforms.uExposure.value = exposure;
   sky.setExposure(exposure);
-
-  dust.update(pilot.dir, dt, DUST[settings.dust] * (started ? 1 : 0.5) * (0.25 + 0.75 * Math.sqrt(exposure)), pilot.speedFactor);
-
-  // HUD
-  // Welcher Stern ist gerade nah? (das Ziel oder der eben passierte)
-  let near = null;
-  for (const s of [pilot.to, pilot.from]) {
-    const d = pilot.pos.distanceTo(s.pos);
-    if (s.radius / d > 0.0012) { near = s; break; }
+  if (!st.hideBg) renderer.render(bgScene, bgCam);
+  renderer.render(fgScene, camera);
+  if (k > 0) {
+    warp.set(k, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
+    renderer.render(warp.scene, warp.cam);
   }
-  if (near && (!hudFlyby || hudFlybyStar !== near.index)) {
-    hud.phase.textContent = 'Vorbeiflug';
-    hud.name.textContent = near.name;
-    hud.sub.textContent = describe(near);
-    hudFlybyStar = near.index;
-  }
-  const wasFlyby = hudFlyby;
-  hudFlyby = !!near;
-  if (wasFlyby && !hudFlyby && legPending && started) showLeg(pilot.from, pilot.to);
-  const shown = near || pilot.to;
-  const dShown = Math.max(pilot.pos.distanceTo(shown.pos) - shown.radius, 0);
-  hud.live.textContent = `Entfernung ${formatDist(dShown)} · Geschwindigkeit ${formatSpeed(pilot.speed)}`;
   updateHudVisibility();
-
-  renderer.render(scene, camera);
 }
 
-// --- Start ------------------------------------------------------------------
+// --- Start ------------------------------------------------------------------------
 async function init() {
+  ctx = makeCtx();
   applySize();
+  renderMenu();
   requestAnimationFrame(frame);
   const [stars, meta] = await Promise.all([
     loadStars('data/stars.bin'),
     fetch('data/stars-meta.json').then((r) => r.json()),
   ]);
+  ctx.stars = stars; ctx.meta = meta;
   starfield = createStarfield(stars);
-  scene.add(starfield);
-  pilot = new Autopilot(stars, meta);
-  pilot.onLeg = (from, to) => { if (started) showLeg(from, to); };
-  pilot.start(0, 'Rigil Kentaurus');
+  bgScene.add(starfield);
   applySettings();
-  const btn = $('#start');
-  btn.disabled = false;
-  btn.textContent = 'Reise starten';
-  if (params.has('debug')) window.__space = { pilot, settings };
-  // Debug: ?autostart überspringt das Menü
-  if (params.has('autostart')) { started = true; showLeg(pilot.from, pilot.to); setMenu(false); }
+  $('#start').disabled = false;
+  renderMenu();
+  if (params.has('debug')) window.__space = { ctx, settings, get stop() { return current?.stop; }, get t() { return current?.t; }, next: nextStop };
+  // Hintergrund hinter dem Menü: ruhiger freier Sternflug
+  currentPkg = packageById('free');
+  seq = packageSequence(currentPkg);
+  // Debug: ?pkg=solar&stop=3&autostart
+  const want = params.get('pkg');
+  if (want) {
+    currentPkg = want.startsWith('mix-') ? mixPackage(want.slice(4)) : packageById(want);
+    seq = packageSequence(currentPkg);
+    const skip = parseInt(params.get('stop') || '0', 10);
+    for (let i = 0; i < skip; i++) seq.next();
+  }
+  startStop(seq.next().value);
+  if (params.has('autostart')) { started = true; setMenu(false); }
 }
 
 init().catch((e) => {

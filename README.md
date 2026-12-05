@@ -4,12 +4,18 @@ Endlose, realistische Reise durch die Sternenumgebung der Sonne, gedacht für de
 
 **Live:** https://waswollenwirkochen.github.io/space/
 
-## Was passiert
+## Modi und Reisepakete
 
-- Rund 109.000 echte Sterne aus der HYG-Datenbank, mit echten Positionen, Helligkeiten und Farben. Beim Flug verschieben sich nahe Sterne gegen ferne: echte Parallaxe statt Standbild.
-- Der Autopilot fliegt von Stern zu Stern. Das Tempo richtet sich nach dem Abstand zum nächsten Stern, die Reise gleitet also fließend von wenigen Astronomischen Einheiten bis zu vielen Lichtjahren.
-- Meist mit nahem Vorbeiflug: Sternscheibe mit Randverdunklung, Granulation und Korona. Nahe Sterne blenden, dann verschwinden die übrigen Sterne wie bei einer echten Kamera.
-- Start bei der Sonne, erstes Ziel ist Alpha Centauri. Der Autopilot bleibt in der gut kartierten Sonnenumgebung (rund 120 pc).
+Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder den **Endlos-Mix**. Zwischen den Stationen gibt es einen Warp-Sprung, ab und zu erscheinen kurze Erinnerungstexte.
+
+**Realistisch**
+- **Sonnensystem:** Sonne, Merkur, Venus, Erde, Mond (Erdaufgang), Mars, Ceres, Jupiter, Saturn, Uranus, Neptun, Pluto, Blick zurück. Planeten, Monde und Beleuchtung stehen so, wie sie heute wirklich stehen.
+- **Freier Sternflug:** endlos von Stern zu Stern durch rund 109.000 echte Sterne (HYG-Datenbank), mit nahen Vorbeiflügen.
+- **Schwarze Löcher:** Gaia BH1, Gaia BH3, Cygnus X-1, mit Lichtablenkung per Strahlverfolgung.
+
+**Fantastisch**
+- **Kosmische Ikonen:** Säulen der Schöpfung, Krebsnebel mit Pulsar, Kosmische Klippen, Schmetterlingsnebel, Katzenaugennebel (volumetrische 3D-Nebel)
+- **Schwarze Löcher:** Akkretionsscheibe, M87* mit Jet, Sagittarius A* mit umlaufenden Sternen, Gezeitenzerriss, Sturz durch den Ereignishorizont
 
 ## Bedienung
 
@@ -17,7 +23,7 @@ Endlose, realistische Reise durch die Sternenumgebung der Sonne, gedacht für de
 |---|---|
 | `F` | Vollbild |
 | `Leertaste` | Pause |
-| `N` | nächstes Ziel |
+| `N` | nächste Station / nächstes Ziel |
 | `I` | Infos: bei Ankunft / immer / aus |
 | `+` / `−` | Tempo |
 | `M` / `Esc` | Menü |
@@ -30,16 +36,19 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 - `data/stars.bin`: vorverarbeiteter HYG-Katalog v4.1 (Sterne bis 1000 pc, galaktisch ausgerichtet, je Stern x/y/z in Parsec, absolute Helligkeit, B-V-Farbindex)
 - `data/stars-meta.json`: Namen, Bayer-/Flamsteed-Bezeichnungen und Spektraltypen der möglichen Ziele
 - Service Worker (`sw.js`) speichert alles für den Offline-Betrieb. Bei Änderungen an Dateien `CACHE` in `sw.js` hochzählen.
-- Debug-Parameter: `?autostart` (Menü überspringen), `?ts=4` (Zeitraffer), `?debug`
+- Debug-Parameter: `?pkg=solar&stop=3` (Paket/Station), `?autostart` (Menü überspringen), `?ts=4` (Zeitraffer), `?debug`
 
 ## Fahrplan
 
 1. ✅ Sternfeld, Autopilot, Vorbeiflüge, PWA
-2. Planeten-Kapitel (Sonnensystem) und Nebel
-3. Musikreaktion (aus / subtil / stark) über Tab-Audio oder Mikrofon
-4. Gästemodus: QR-Code, Ziele per Handy abstimmen (WebRTC)
+2. ✅ Modi, Pakete, Warp: Sonnensystem, Kosmische Ikonen, Schwarze Löcher (beide Varianten)
+3. Nebel-Expedition, Nachbarsterne, Sternhaufen, Exoplaneten (realistisch)
+4. Crazy Visuals, Dark Space, Existenzielle Angst, Galaktisch (fantastisch)
+5. Musikreaktion (aus / subtil / stark)
+6. Gästemodus: QR-Code, Ziele per Handy abstimmen
 
 ## Lizenzen
 
 - Sterndaten: [HYG-Datenbank](https://github.com/astronexus/HYG-Database) von David Nash, CC BY-SA 4.0. Die abgeleiteten Dateien in `data/` stehen ebenfalls unter CC BY-SA 4.0.
+- Planetentexturen: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0. Erde (Tag/Nacht) aus den three.js-Beispielen (NASA-Bilddaten).
 - three.js: MIT-Lizenz (`vendor/three-LICENSE`)

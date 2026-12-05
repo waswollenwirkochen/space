@@ -150,5 +150,7 @@ export function createSky() {
       far.material.uniforms.uExposure.value = e;
     },
     setPx(px) { far.material.uniforms.uPx.value = px; },
+    intensity() { return sky.material.uniforms.uIntensity.value; },
+    setIntensity(v) { sky.material.uniforms.uIntensity.value = v; },
   };
 }

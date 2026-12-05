@@ -20,11 +20,13 @@ uniform vec3 uColor;
 uniform float uTime;
 uniform float uFade;
 uniform float uSeed;
+uniform float uDisk;
+uniform float uGlare;
 in vec2 vUv;
 out vec4 fragColor;
 ${GLSL_NOISE}
 void main() {
-  float disk = 1.0 / ${GLOW.toFixed(1)};
+  float disk = uDisk;
   float r = length(vUv);
   vec3 col = vec3(0.0);
   float x = max(r - disk, 0.0) / disk; // Höhe über der Oberfläche in Sternradien
@@ -48,6 +50,8 @@ void main() {
   float outside = 1.0 - inDisk;
   col += uColor * corona * mix(0.35, 1.0, outside);
   col *= smoothstep(1.0, 0.55, r);
+  // ferner, sehr heller Stern: Glanz in Bildschirmgröße statt in Sternradien
+  col += uColor * uGlare * (exp(-r * 9.0) * 1.6 + exp(-r * 3.5) * 0.25 + exp(-abs(vUv.x) * 60.0) * exp(-abs(vUv.y) * 3.0) * 0.25 + exp(-abs(vUv.y) * 60.0) * exp(-abs(vUv.x) * 3.0) * 0.25) * smoothstep(1.0, 0.6, r);
   col = 1.0 - exp(-col * 1.4);
   fragColor = vec4(col * uFade, 1.0);
 }
@@ -63,6 +67,8 @@ export function createCloseStar() {
       uTime: { value: 0 },
       uFade: { value: 0 },
       uSeed: { value: 0 },
+      uDisk: { value: 1 / GLOW },
+      uGlare: { value: 0 },
     },
     blending: THREE.AdditiveBlending,
     depthTest: false,
@@ -77,11 +83,22 @@ export function createCloseStar() {
     mesh,
     GLOW,
     // rel: Position relativ zur Kamera (pc), radius: Sternradius (pc)
-    update(rel, radius, rgb, camera, viewH, time, seed) {
+    update(rel, radius, rgb, camera, viewH, time, seed, minFade = 0) {
       const d = rel.length();
-      const glowR = radius * GLOW;
-      const px = (glowR / d) / Math.tan((camera.fov * Math.PI) / 360) * (viewH / 2);
-      const fade = THREE.MathUtils.smoothstep(px, 10, 40);
+      let glowMul = GLOW;
+      let glowR = radius * glowMul;
+      const pxPerRad = (viewH / 2) / Math.tan((camera.fov * Math.PI) / 360);
+      const px = (glowR / d) * pxPerRad;
+      const fade = Math.max(THREE.MathUtils.smoothstep(px, 10, 40), minFade);
+      let glare = 0;
+      if (minFade > 0 && px < 120) {
+        // immer sichtbare Sterne (unsere Sonne aus der Ferne): Billboard vergrößern
+        glowMul = GLOW * 120 / Math.max(px, 1e-3);
+        glowR = radius * glowMul;
+        glare = THREE.MathUtils.smoothstep(120 - px, 0, 80);
+      }
+      mat.uniforms.uDisk.value = 1 / glowMul;
+      mat.uniforms.uGlare.value = glare;
       mesh.visible = fade > 0.001;
       mat.uniforms.uFade.value = fade;
       if (mesh.visible) {

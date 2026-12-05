@@ -1,0 +1,282 @@
+import * as THREE from '../vendor/three.module.min.js';
+
+// Volumetrische Nebel per Raymarching in einem Würfel [-1,1]^3.
+// Rauschen kommt aus einer vorberechneten, kachelbaren 3D-Textur (schnell).
+
+let noiseTex = null;
+function noiseTexture() {
+  if (noiseTex) return noiseTex;
+  const N = 64;
+  const rnd = new Float32Array(N * N * N);
+  let s = 1234567;
+  for (let i = 0; i < rnd.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; rnd[i] = s / 4294967296; }
+  const at = (x, y, z) => rnd[((z & (N - 1)) * N + (y & (N - 1))) * N + (x & (N - 1))];
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const value = (x, y, z, f) => {
+    const X = x * f / N, Y = y * f / N, Z = z * f / N;
+    const xi = Math.floor(X), yi = Math.floor(Y), zi = Math.floor(Z);
+    const xf = smooth(X - xi), yf = smooth(Y - yi), zf = smooth(Z - zi);
+    const m = N / f; // Periodenlänge in Gitterzellen
+    const g = (a, b, c) => at(((a % f) + f) % f * m, ((b % f) + f) % f * m, ((c % f) + f) % f * m);
+    const l = (a, b, t) => a + (b - a) * t;
+    return l(
+      l(l(g(xi, yi, zi), g(xi + 1, yi, zi), xf), l(g(xi, yi + 1, zi), g(xi + 1, yi + 1, zi), xf), yf),
+      l(l(g(xi, yi, zi + 1), g(xi + 1, yi, zi + 1), xf), l(g(xi, yi + 1, zi + 1), g(xi + 1, yi + 1, zi + 1), xf), yf),
+      zf);
+  };
+  const data = new Uint8Array(N * N * N);
+  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = value(x, y, z, 4) * 0.5 + value(x, y, z, 8) * 0.28 + value(x, y, z, 16) * 0.14 + value(x, y, z, 32) * 0.08;
+    data[(z * N + y) * N + x] = Math.max(0, Math.min(255, Math.round(((v - 0.5) * 2.3 + 0.5) * 255)));
+  }
+  noiseTex = new THREE.Data3DTexture(data, N, N, N);
+  noiseTex.format = THREE.RedFormat;
+  noiseTex.minFilter = noiseTex.magFilter = THREE.LinearFilter;
+  noiseTex.wrapS = noiseTex.wrapT = noiseTex.wrapR = THREE.RepeatWrapping;
+  noiseTex.needsUpdate = true;
+  return noiseTex;
+}
+
+const vertex = /* glsl */ `
+out vec3 vLocal;
+void main() {
+  vLocal = position;
+  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = vec4(p.xy, 0.0, p.w);
+}
+`;
+
+const fragment = /* glsl */ `
+precision highp sampler3D;
+uniform sampler3D uNoise;
+uniform vec3 uCam;      // Kamera im lokalen Würfelraum
+uniform float uTime;
+uniform float uSteps;
+uniform float uBright;
+uniform float uFade;
+in vec3 vLocal;
+out vec4 fragColor;
+
+float n3(vec3 q) { return texture(uNoise, q).r; }
+float fbm(vec3 q) { return n3(q * 0.35) * 0.6 + n3(q * 0.9 + 0.37) * 0.4; }
+float ridge(vec3 q) { return 1.0 - abs(n3(q) * 2.0 - 1.0); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+// Kapsel mit veränderlichem Radius (Säule)
+float pillar(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - mix(ra, rb, h);
+}
+
+// liefert: rgb = Emission, a = Absorption
+vec4 sampleNeb(vec3 p) {
+  vec3 em = vec3(0.0);
+  float ab = 0.0;
+#if SHAPE == 1
+  // Säulen der Schöpfung
+  float warp = fbm(p * 1.8 + vec3(0.0, uTime * 0.004, 0.0));
+  float d = pillar(p, vec3(-0.45, -1.1, 0.05), vec3(-0.32, 0.75, 0.0), 0.2, 0.08);
+  d = min(d, pillar(p, vec3(0.08, -1.1, -0.1), vec3(0.18, 0.35, -0.05), 0.17, 0.07));
+  d = min(d, pillar(p, vec3(0.55, -1.1, 0.12), vec3(0.6, -0.15, 0.1), 0.14, 0.06));
+  d += (warp - 0.5) * 0.11 + (n3(p * 3.1) - 0.5) * 0.045;
+  float dust = smoothstep(0.03, -0.05, d);
+  ab = dust * 22.0;
+  float lit = 0.35 + 0.65 * smoothstep(-0.6, 0.9, p.y + p.z * 0.3);
+  float rim = exp(-max(d, 0.0) * 28.0) * smoothstep(-0.02, 0.01, d + 0.02);
+  em += vec3(1.0, 0.72, 0.42) * rim * lit * 3.2;
+  em += vec3(0.32, 0.15, 0.07) * dust * 0.35;
+  float g = fbm(p * 1.2 + 4.0);
+  float haze = smoothstep(0.38, 0.78, g) * (1.0 - dust);
+  em += mix(vec3(0.2, 0.6, 0.7), vec3(0.75, 0.3, 0.25), smoothstep(0.3, 0.8, fbm(p * 0.9 + 9.0))) * haze * 0.55;
+  ab += haze * 0.6;
+#elif SHAPE == 2
+  // Krebsnebel
+  vec3 q = p / vec3(1.0, 0.72, 0.78);
+  float r = length(q);
+  float shell = smoothstep(0.98, 0.78, r) * smoothstep(0.3, 0.7, r);
+  float f1 = smoothstep(0.86, 0.99, ridge(q * 2.2 + 2.0));
+  float f2 = smoothstep(0.9, 0.995, ridge(q * 4.4 + 7.0));
+  float fil = (f1 + 0.7 * f2) * (0.6 + 0.8 * n3(q * 1.1 + 3.0));
+  em += vec3(1.0, 0.35, 0.15) * fil * shell * 4.0;
+  em += vec3(1.0, 0.85, 0.55) * f2 * shell * 1.5;
+  float inner = exp(-r * r * 4.0) * (0.3 + 0.9 * fbm(q * 2.0));
+  em += vec3(0.35, 0.5, 1.0) * inner * 0.7;
+  // Pulsarstrahlen (rotierender Leuchtturm)
+  float w = uTime * 2.2;
+  vec3 axis = normalize(vec3(cos(w) * 0.55, 0.83, sin(w) * 0.55));
+  float pr = length(p);
+  float ca = abs(dot(p, axis)) / max(pr, 1e-4);
+  em += vec3(0.7, 0.85, 1.0) * exp(-(1.0 - ca) * 160.0) * exp(-pr * 2.2) * 3.0;
+  ab = shell * fil * 1.5;
+#elif SHAPE == 3
+  // Kosmische Klippen (Carinanebel)
+  float h = -0.25 + 0.45 * fbm(vec3(p.x * 1.1, 0.0, p.z * 1.1)) + 0.25 * pow(ridge(vec3(p.x * 0.8, 1.0, p.z * 0.8)), 3.0);
+  float dy = p.y - h + (n3(p * 3.0) - 0.5) * 0.12;
+  float dust = smoothstep(0.02, -0.08, dy);
+  ab = dust * 16.0;
+  float rim = exp(-abs(dy) * 22.0);
+  em += vec3(1.0, 0.68, 0.38) * rim * 1.8;
+  em += vec3(0.38, 0.2, 0.1) * dust * 0.45 * (0.5 + n3(p * 2.0));
+  float gas = smoothstep(0.35, 0.8, fbm(p * 1.4 + 2.0)) * smoothstep(-0.1, 0.6, dy);
+  em += vec3(0.3, 0.5, 1.0) * gas * 0.8;
+  em += vec3(0.9, 0.35, 0.5) * smoothstep(0.55, 0.85, fbm(p * 2.2)) * smoothstep(0.0, 0.3, dy) * 0.4;
+  ab += gas * 0.4;
+#elif SHAPE == 4
+  // Schmetterlingsnebel
+  float x = abs(p.x);
+  float ra = length(p.yz);
+  float prof = 0.55 * pow(max(sin(clamp(x, 0.0, 1.0) * 3.14159), 0.0), 0.65) * (0.8 + 0.5 * fbm(p * 1.6));
+  float shell = exp(-pow((ra - prof * 0.85) / 0.13, 2.0)) * smoothstep(1.0, 0.85, x);
+  float fill = smoothstep(prof, prof * 0.3, ra) * smoothstep(1.0, 0.8, x) * 0.35;
+  vec3 c = mix(vec3(0.7, 0.85, 1.0), vec3(1.0, 0.3, 0.22), smoothstep(0.1, 0.8, x));
+  em += c * (shell * 1.8 + fill) * (0.5 + 0.8 * fbm(p * 3.0));
+  float torus = length(vec2(length(p.yz) - 0.13, p.x * 1.4)) - 0.08 + (n3(p * 4.0) - 0.5) * 0.06;
+  ab = smoothstep(0.02, -0.03, torus) * 40.0 + shell * 0.5;
+  em += vec3(0.5, 0.25, 0.1) * smoothstep(0.03, -0.02, torus) * 0.3;
+#elif SHAPE == 5
+  // Katzenaugennebel
+  float s = length(p);
+  float rings = pow(0.5 + 0.5 * cos(s * 38.0 + fbm(p * 2.0) * 3.0), 10.0) * smoothstep(1.0, 0.5, s) * smoothstep(0.32, 0.45, s);
+  em += vec3(1.0, 0.35, 0.3) * rings * 0.35;
+  vec3 q1 = p; q1.xy = rot(0.55) * q1.xy; q1 /= vec3(0.34, 0.2, 0.22);
+  vec3 q2 = p - vec3(0.02, 0.01, 0.0); q2.xy = rot(-0.5) * q2.xy; q2 /= vec3(0.3, 0.22, 0.2);
+  float b1 = exp(-pow((length(q1) - 1.0) / 0.16, 2.0));
+  float b2 = exp(-pow((length(q2) - 1.0) / 0.18, 2.0));
+  float br = max(b1, b2) * (0.6 + 0.7 * fbm(p * 4.0));
+  em += vec3(0.25, 0.95, 0.8) * br * 1.6;
+  em += vec3(1.0, 0.35, 0.3) * pow(max(b1, b2), 3.0) * smoothstep(0.15, 0.3, s) * 1.2;
+  em += vec3(0.5, 0.9, 1.0) * exp(-dot(q1, q1) * 1.2) * 0.3;
+  ab = br * 0.3;
+#endif
+  // weicher Rand, damit die Würfelkanten nie sichtbar werden
+  vec3 ap = abs(p);
+  float mask = smoothstep(1.0, 0.7, max(max(ap.x, ap.y), ap.z)) * smoothstep(1.0, 0.45, length(p) * 0.8);
+  return vec4(em, ab) * mask;
+}
+
+void main() {
+  vec3 ro = uCam;
+  vec3 rd = normalize(vLocal - uCam);
+  vec3 inv = 1.0 / rd;
+  vec3 t0 = (-1.0 - ro) * inv, t1 = (1.0 - ro) * inv;
+  vec3 tmin = min(t0, t1), tmax = max(t0, t1);
+  float tn = max(max(max(tmin.x, tmin.y), tmin.z), 0.0);
+  float tf = min(min(tmax.x, tmax.y), tmax.z);
+  if (tf <= tn) discard;
+  float steps = uSteps;
+  float dt = (tf - tn) / steps;
+  float t = tn + dt * hash(gl_FragCoord.xy + fract(uTime));
+  vec3 col = vec3(0.0);
+  float T = 1.0;
+  for (int i = 0; i < 160; i++) {
+    if (float(i) >= steps || T < 0.02) break;
+    vec3 p = ro + rd * t;
+    vec4 s = sampleNeb(p);
+    float a = exp(-s.a * dt);
+    col += T * s.rgb * dt * 2.0;
+    T *= a;
+    t += dt;
+  }
+  // Zentralstern (analytisch, unabhängig von der Schrittweite)
+#if STAR
+  float tc = max(dot(-ro, rd), 0.0);
+  float dmin = length(ro + rd * tc);
+  float pulse = STAR_PULSE > 0.5 ? 0.55 + 0.45 * pow(0.5 + 0.5 * sin(uTime * 7.0), 4.0) : 1.0;
+  col += STAR_COLOR * (exp(-dmin * dmin * 9000.0) * 6.0 + exp(-dmin * 60.0) * 0.5) * pulse * (tc > 0.0 ? 1.0 : 0.0) * max(T, 0.15);
+#endif
+  col *= uBright;
+  col = 1.0 - exp(-col);
+  fragColor = vec4(col * uFade, 1.0);
+}
+`;
+
+export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5 };
+
+export function createNebula(shape, { star = null, starPulse = false, bright = 1 } = {}) {
+  const mat = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    defines: {
+      SHAPE: SHAPES[shape],
+      STAR: star ? 1 : 0,
+      STAR_PULSE: starPulse ? '1.0' : '0.0',
+      STAR_COLOR: star ? `vec3(${star.map((x) => x.toFixed(3)).join(',')})` : 'vec3(0.0)',
+    },
+    uniforms: {
+      uNoise: { value: noiseTexture() },
+      uCam: { value: new THREE.Vector3() },
+      uTime: { value: 0 },
+      uSteps: { value: 72 },
+      uBright: { value: bright },
+      uFade: { value: 1 },
+    },
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+  });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
+  mesh.frustumCulled = false;
+  const inv = new THREE.Matrix4();
+  return {
+    mesh,
+    update(camera, time, steps) {
+      mesh.updateMatrixWorld();
+      inv.copy(mesh.matrixWorld).invert();
+      mat.uniforms.uCam.value.copy(camera.position).applyMatrix4(inv);
+      mat.uniforms.uTime.value = time;
+      mat.uniforms.uSteps.value = steps;
+    },
+    setFade(f) { mat.uniforms.uFade.value = f; },
+  };
+}
+
+// Junge, helle Sterne in und um den Nebel
+export function createClusterStars(count, spread, seed = 1, colors = [[0.8, 0.88, 1], [1, 0.95, 0.85]]) {
+  let s = seed >>> 0;
+  const R = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (R() * 2 - 1) * spread[0];
+    pos[i * 3 + 1] = (R() * 2 - 1) * spread[1];
+    pos[i * 3 + 2] = (R() * 2 - 1) * spread[2];
+    const c = colors[Math.floor(R() * colors.length)];
+    const b = 0.2 + Math.pow(R(), 6) * 2.5;
+    col[i * 3] = c[0] * b; col[i * 3 + 1] = c[1] * b; col[i * 3 + 2] = c[2] * b;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: /* glsl */ `
+      in vec3 color; uniform float uPx; out vec3 vC;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv; gl_Position.z = 0.0;
+        if (mv.z > 0.0) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+        float b = max(color.r, max(color.g, color.b));
+        vC = color;
+        gl_PointSize = (2.0 + 9.0 * clamp(b - 0.6, 0.0, 2.0)) * uPx;
+      }`,
+    fragmentShader: /* glsl */ `
+      in vec3 vC; out vec4 fragColor;
+      void main() {
+        vec2 p = gl_PointCoord - 0.5; float r = length(p);
+        float a = exp(-r * r * 60.0) + 0.25 * exp(-r * 9.0);
+        a *= smoothstep(0.5, 0.3, r);
+        fragColor = vec4(vC * a, 1.0);
+      }`,
+    uniforms: { uPx: { value: 1 } },
+    blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 3;
+  return pts;
+}

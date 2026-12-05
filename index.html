@@ -33,60 +33,68 @@
     <button data-act="menu" title="Menü (M)">☰</button>
   </div>
 
+  <div id="note" class="note"></div>
+
   <div id="menu" class="menu open">
     <div class="panel">
       <h1>Space</h1>
-      <p class="tagline">Eine endlose Reise durch die Sternenumgebung der Sonne</p>
+      <p class="tagline">Reisen durch das All – echt oder fantastisch</p>
+
+      <div class="mode">
+        <button data-mode="real">Realistisch</button>
+        <button data-mode="fantasy">Fantastisch</button>
+      </div>
+      <div id="packages" class="packages"></div>
+
       <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
 
-      <div class="settings">
-        <label>Tempo
-          <select data-key="tempo">
-            <option value="slow">Gemächlich</option>
-            <option value="normal">Normal</option>
-            <option value="fast">Zügig</option>
-          </select>
-        </label>
-        <label>Infos einblenden
-          <select data-key="hud">
-            <option value="auto">Bei Ankunft</option>
-            <option value="on">Immer</option>
-            <option value="off">Nie</option>
-          </select>
-        </label>
-        <label>Staubstreifen
-          <select data-key="dust">
-            <option value="off">Aus</option>
-            <option value="subtle">Subtil</option>
-            <option value="strong">Deutlich</option>
-          </select>
-        </label>
-        <label>Strahlen heller Sterne
-          <select data-key="spikes">
-            <option value="on">An</option>
-            <option value="off">Aus</option>
-          </select>
-        </label>
-        <label>Bildqualität
-          <select data-key="quality">
-            <option value="auto">Automatisch</option>
-            <option value="1">Volle Auflösung</option>
-            <option value="0.75">75 %</option>
-            <option value="0.5">50 % (schwacher Rechner)</option>
-          </select>
-        </label>
-      </div>
-
-      <details class="keys">
-        <summary>Tastatur</summary>
-        <p><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächstes Ziel ·
-           <kbd>I</kbd> Infos an/aus · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü</p>
+      <details class="more">
+        <summary>Einstellungen</summary>
+        <div class="settings">
+          <label>Tempo
+            <select data-key="tempo">
+              <option value="slow">Gemächlich</option>
+              <option value="normal">Normal</option>
+              <option value="fast">Zügig</option>
+            </select>
+          </label>
+          <label>Infos einblenden
+            <select data-key="hud">
+              <option value="auto">Bei Ankunft</option>
+              <option value="on">Immer</option>
+              <option value="off">Nie</option>
+            </select>
+          </label>
+          <label>Staubstreifen (Sternflug)
+            <select data-key="dust">
+              <option value="off">Aus</option>
+              <option value="subtle">Subtil</option>
+              <option value="strong">Deutlich</option>
+            </select>
+          </label>
+          <label>Strahlen heller Sterne
+            <select data-key="spikes">
+              <option value="on">An</option>
+              <option value="off">Aus</option>
+            </select>
+          </label>
+          <label>Bildqualität
+            <select data-key="quality">
+              <option value="auto">Automatisch</option>
+              <option value="1">Volle Auflösung</option>
+              <option value="0.75">75 %</option>
+              <option value="0.5">50 % (schwacher Rechner)</option>
+            </select>
+          </label>
+        </div>
+        <p class="keys"><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächste Station ·
+           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü</p>
       </details>
 
       <p class="credits">
-        Sterndaten: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG-Datenbank v4.1</a>
-        (CC BY-SA 4.0) – rund 109.000 Sterne mit echten Positionen, Helligkeiten und Farben.
-        Milchstraße und Nahansichten der Sterne sind künstlerische Näherungen.
+        Sterndaten: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG-Datenbank v4.1</a> (CC BY-SA 4.0).
+        Planetentexturen: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0) und NASA.
+        Im Modus „Fantastisch“ sind Farben, Formen und Größen künstlerisch verstärkt.
       </p>
     </div>
   </div>
