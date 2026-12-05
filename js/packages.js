@@ -43,7 +43,7 @@ export const PACKAGES = [
   { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Von der Erde bis in die große Leere – und das Ende der Sterne', mins: 8, stops: angstStops },
   { id: 'galactic', mode: 'fantasy', name: 'Galaktisch', desc: 'Aus der Milchstraße hinaus, Andromeda, die Verschmelzung', mins: 5, stops: galacticStops },
   // --- Cosmic Horror
-  { id: 'horror-tour', mode: 'horror', name: 'Cosmic-Horror-Tour', desc: 'Beobachtet, verfolgt, angegriffen – ein Planet wird zerquetscht, ein Stern ausgetrunken, Galaxien gelöscht', mins: 9, stops: horrorTourStops },
+  { id: 'horror-tour', mode: 'horror', name: 'Cosmic-Horror-Tour', desc: 'Sechs Sichtungen. Keine Erklärungen.', mins: 9, stops: horrorTourStops },
   { id: 'haunted', mode: 'horror', name: 'Heimgesuchte Reise', desc: 'Alle anderen Pakete, aber etwas reist mit – Entitäten tauchen immer wieder auf', mins: '∞', stops: [], endless: true, mix: true, sequence: () => hauntedSequence(false) },
 ];
 

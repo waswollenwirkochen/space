@@ -168,7 +168,7 @@ function createEntityMass(shape, size) {
 function watched() {
   let neb, eyes = [], big, cl;
   return {
-    id: 'h-watched', title: 'Beobachtet', sub: 'ein Nebel, irgendwo jenseits der Karten',
+    id: 'h-watched', title: 'Sichtung 01', sub: 'Nebel · ohne Katalognummer',
     notes: ['Du bist nicht der Erste, der hier vorbeikommt.', 'Sie haben die ganze Zeit zugesehen.'],
     duration: 90, bgPos: new V(300, -20, 200), exposure: 0.5, skyIntensity: 0.06, mood: 'dark',
     init(ctx) {
@@ -218,7 +218,7 @@ function watched() {
 function pursuer() {
   let shadow;
   return {
-    id: 'h-pursuer', title: 'Der Verfolger', sub: 'etwas hält Schritt mit uns',
+    id: 'h-pursuer', title: 'Sichtung 02', sub: 'unbekanntes Signal · gleicher Kurs wie wir',
     notes: ['Es kommt näher.', 'Funkspruch: „Hülle beschädigt. Es ist am Fenster.“'],
     duration: 85, bgPos: new V(-40, 10, 60), exposure: 0.9, warp: 0, mood: 'dark',
     init(ctx) {
@@ -278,7 +278,7 @@ function planetEater() {
   let planet, ent, cracks, debris, D, light;
   const sun = new V(1, 0.25, 0.4).normalize();
   return {
-    id: 'h-eater', title: 'Der Planetenfresser', sub: 'eine Welt mit Ozeanen und Wolken – für den Moment',
+    id: 'h-eater', title: 'Sichtung 03', sub: 'Planet · Ozeane, Wolken · Koordinaten unbekannt',
     notes: ['Es frisst nicht aus Hunger.', 'Es hat schon viele Welten so gehalten.'],
     duration: 95, bgPos: new V(80, 30, -120), exposure: 0.6, warp: 0, mood: 'dark',
     init(ctx) {
@@ -347,7 +347,7 @@ function planetEater() {
 function starDrinker() {
   let star, ent;
   return {
-    id: 'h-drinker', title: 'Der Sternentrinker', sub: 'es nährt sich von einem Stern',
+    id: 'h-drinker', title: 'Sichtung 04', sub: 'Stern · Leuchtkraft fallend',
     notes: ['Ein Stern lebt zehn Milliarden Jahre. Hier: eine Minute.', 'Danach wird es kalt.'],
     duration: 90, bgPos: new V(-150, 40, 90), exposure: 0.7, mood: 'dark',
     init(ctx) {
@@ -380,7 +380,7 @@ function starDrinker() {
 function galaxyWeaver() {
   let web, geo, born, being;
   return {
-    id: 'h-weaver', title: 'Der Galaxienweber', sub: 'jenseits aller Maßstäbe · es löscht und es erschafft',
+    id: 'h-weaver', title: 'Sichtung 05', sub: 'jenseits der Galaxienhaufen · Maßstab unbestimmt',
     notes: ['Jeder Lichtpunkt, der erlischt, war eine Galaxie.', 'Wofür braucht es neue?'],
     duration: 95, bgPos: new V(), hideBg: true, exposure: 0, mood: 'dark',
     init(ctx) {
@@ -423,7 +423,7 @@ function galaxyWeaver() {
 function cosmicEye() {
   let pts;
   return {
-    id: 'h-eye', title: 'Das Auge des Universums', sub: 'alles, was existiert, ist ein Teil davon',
+    id: 'h-eye', title: 'Sichtung 06', sub: 'Ursprung unbekannt',
     notes: ['Es hat dich die ganze Zeit gesehen.', 'Und jetzt öffnet es sich.'],
     duration: 80, bgPos: new V(), hideBg: true, exposure: 0, mood: 'dark',
     init(ctx) {

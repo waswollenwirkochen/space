@@ -36,7 +36,7 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 **Schalter für alle Pakete:** Unter „Horror“ im Menü lassen sich Entitäten einschalten: unterschwellig, mittel oder deutlich. Dann tauchen in jeder Reise gelegentlich Augen, Schattenwesen, Lichtwesen, geometrische Fremdkörper oder Tentakel vom Bildrand auf, dazu kryptische Texte und unheimliche Geräusche. Auf der Stufe „unterschwellig“ verschwinden Dinge am Bildrand, sobald man hinsieht. Schreckmomente gibt es nur auf der Stufe „deutlich“.
 
 **Modus „Cosmic Horror“:**
-- **Cosmic-Horror-Tour:** Beobachtet → Der Verfolger (mit Angriff) → Der Planetenfresser → Der Sternentrinker → Der Galaxienweber → Das Auge des Universums
+- **Cosmic-Horror-Tour:** Sichtung 01 bis 06 – beobachtet werden, ein Angriff aufs Schiff, ein Planet, ein Stern, Galaxien und zuletzt etwas, das alles umfasst
 - **Heimgesuchte Reise:** alle anderen Pakete, aber etwas reist mit
 - **Endlos-Mix:** heimgesuchte Pakete, zwischendurch die Tour
 
