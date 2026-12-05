@@ -15,6 +15,9 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 - **Nebel-Expedition:** Helix-, Orion-, Pferdekopf- und Ringnebel an ihren echten Orten am Himmel.
 - **Nachbarsterne:** feste Route durch die nächsten Sterne (Alpha Centauri, Proxima, Barnards Stern, Wolf 359, Sirius, Epsilon Eridani, Tau Ceti …)
 - **Sternhaufen:** Hyaden, mitten durch die Plejaden, Krippe – mit echten 3D-Positionen
+- **Himmel über Leipzig:** der echte Sternhimmel von jetzt mit Horizont, erst mit Lichtglocke (Bortle 8), dann dunkel (Bortle 1), dann Abheben
+- **Selbst fliegen:** Steuerung mit Tastatur (`W`/`S` Tempo, `A`/`D`/Pfeile lenken, `Q`/`E` rollen) oder Gamepad
+- **Nahbegegnungen:** Überflug über Valles Marineris, mitten in den Saturnringen, Komet, Erde bei Nacht mit Polarlicht und Gewittern, Voyager 1
 - **Exoplaneten:** nur bestätigte Planeten (Proxima b, TRAPPIST-1, 55 Cancri e, HD 189733 b, 51 Pegasi b). Bahnen und Größen stammen aus Messdaten, das Aussehen ist daraus abgeleitet.
 
 **Fantastisch**
@@ -24,6 +27,18 @@ Im Menü wählst du **Realistisch** oder **Fantastisch** und dann ein Paket oder
 - **Existenzielle Angst:** Erde → Milchstraße → Lokale Gruppe → kosmisches Netz → Bootes-Leere → das Ende der Sterne
 - **Crazy Visuals:** Hyperraum, Pulsar, Magnetar, Sternfresser, WR 140, Galaxienkollision (simuliert)
 - **Galaktisch:** aus der Milchstraße hinaus, Andromeda, Verschmelzung, Milkomeda
+- **Spektakel:** Supernova, Kilonova, Sonnensturm, Flug durch ein Wurmloch
+- **Zeitreise zum Urknall:** rückwärts durch 13,8 Milliarden Jahre
+- **Megastrukturen:** Dyson-Sphäre im Bau, Ringwelt
+
+## Weitere Funktionen
+
+- **Kino-Modus** (`K`): schwarze Balken oben und unten, keine Einblendungen
+- **Sleep-Timer:** wird nach 15–90 Minuten langsam dunkel
+- **4K-Bild** (`P` oder ◉): speichert den aktuellen Moment als 3840 × 2160-PNG
+- **Eigener Klang:** erzeugte Ambient-Klänge passend zur Station (ohne Musikquelle)
+- **Sternenschrift** (`B`): ein frei wählbarer Text aus Sternen, z. B. „Happy Birthday!“
+- **Sterne benennen:** Gäste tippen auf dem Handy einen Namen ein, ein sichtbarer Stern wird danach benannt
 
 ## Gästemodus
 
@@ -43,6 +58,10 @@ Im Menü lässt sich das **Mikrofon** oder der **Systemton** verbinden. Beim Sys
 | `I` | Infos: bei Ankunft / immer / aus |
 | `+` / `−` | Tempo |
 | `M` / `Esc` | Menü |
+| `G` | QR-Code (Gästemodus) ein/aus |
+| `K` | Kino-Modus |
+| `P` | 4K-Bild speichern |
+| `B` | Sternenschrift zeigen |
 
 Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 
@@ -60,6 +79,7 @@ Wenn sich die Maus bewegt, erscheint unten rechts eine Bedienleiste.
 2. ✅ Modi, Pakete, Warp: Sonnensystem, Kosmische Ikonen, Schwarze Löcher (beide Varianten)
 3. ✅ Nebel-Expedition, Dark Space, Existenzielle Angst, Musikreaktion
 4. ✅ Nachbarsterne, Sternhaufen, Exoplaneten, Crazy Visuals, Galaktisch, Gästemodus
+5. ✅ Nahbegegnungen, Spektakel, Zeitreise, Megastrukturen, Himmel über Leipzig, Selbst fliegen, Kino-Modus, Sleep-Timer, 4K-Bild, Klang, Sternenschrift, Sterne benennen
 
 ## Lizenzen
 

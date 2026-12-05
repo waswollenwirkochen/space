@@ -56,9 +56,10 @@ function applySize() {
 window.addEventListener('resize', applySize);
 
 // Sternhimmel von einem Ort aus in eine Würfeltextur rendern (für Lichtablenkung)
-let cubeRT = null;
-function captureSky(pcPos, intensity = null) {
-  if (!cubeRT) cubeRT = new THREE.WebGLCubeRenderTarget(1024, { generateMipmaps: false });
+const cubeRTs = [];
+function captureSky(pcPos, intensity = null, slot = 0) {
+  if (!cubeRTs[slot]) cubeRTs[slot] = new THREE.WebGLCubeRenderTarget(1024, { generateMipmaps: false });
+  const cubeRT = cubeRTs[slot];
   const cubeCam = new THREE.CubeCamera(0.001, 10, cubeRT);
   starfield.position.set(-pcPos.x, -pcPos.y, -pcPos.z);
   const u = starfield.material.uniforms;
@@ -541,7 +542,7 @@ function updateSleep() {
 }
 
 // --- Ambient-Klang ----------------------------------------------------------------
-const MOOD = { 'bh-real': 'dark', 'bh-art': 'dark', dark: 'dark', angst: 'dark', crazy: 'bright', icons: 'wonder', galactic: 'wonder', 'nebula-real': 'wonder', exo: 'wonder' };
+const MOOD = { spectacle: 'bright', bigbang: 'wonder', mega: 'calm', close: 'calm', home: 'calm', 'bh-real': 'dark', 'bh-art': 'dark', dark: 'dark', angst: 'dark', crazy: 'bright', icons: 'wonder', galactic: 'wonder', 'nebula-real': 'wonder', exo: 'wonder' };
 let lastMood = '';
 function updateAmbient() {
   if (!ambient.on) return;

@@ -6,6 +6,7 @@ import { exoStops } from './stops/exo.js';
 import { crazyStops, galacticStops } from './stops/crazy.js';
 import { localSkyStop } from './stops/localsky.js';
 import { closeStops, trappistSurface } from './stops/close.js';
+import { spectacleStops, timeStops, megaStops } from './stops/spectacle.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -33,6 +34,9 @@ export const PACKAGES = [
   // --- Fantastisch
   { id: 'icons', mode: 'fantasy', name: 'Kosmische Ikonen', desc: 'Säulen der Schöpfung, Krebsnebel, Kosmische Klippen, Schmetterling, Katzenauge', mins: 7, stops: iconStops },
   { id: 'bh-art', mode: 'fantasy', name: 'Schwarze Löcher', desc: 'Akkretionsscheiben, M87-Jet, Sagittarius A*, Sternzerriss, Sturz ins Loch', mins: 6, stops: bhArtStops },
+  { id: 'spectacle', mode: 'fantasy', name: 'Spektakel', desc: 'Supernova, Kilonova, Sonnensturm, Flug durch ein Wurmloch', mins: 6, stops: spectacleStops },
+  { id: 'bigbang', mode: 'fantasy', name: 'Zeitreise zum Urknall', desc: 'Rückwärts durch 13,8 Milliarden Jahre – bis zum ersten Licht', mins: 2, stops: timeStops },
+  { id: 'mega', mode: 'fantasy', name: 'Megastrukturen', desc: 'Eine Dyson-Sphäre im Bau und eine Ringwelt um ihren Stern', mins: 3, stops: megaStops },
   { id: 'crazy', mode: 'fantasy', name: 'Crazy Visuals', desc: 'Hyperraum, Pulsar, Magnetar, Sternfresser, WR 140, Galaxienkollision', mins: 7, stops: crazyStops },
   { id: 'dark', mode: 'fantasy', name: 'Dark Space', desc: 'Dunkelwolken, Bok-Globulen, ein Stern wird geboren, langsame Drift', mins: 8, stops: darkStops },
   { id: 'angst', mode: 'fantasy', name: 'Existenzielle Angst', desc: 'Von der Erde bis in die große Leere – und das Ende der Sterne', mins: 8, stops: angstStops },

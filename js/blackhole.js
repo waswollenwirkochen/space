@@ -32,6 +32,9 @@ uniform vec4 uComp;        // Begleitstern: xyz Richtung, w Winkelradius (cos)
 uniform vec3 uCompColor;
 uniform float uFade;
 uniform float uMaxSteps;
+uniform float uWorm;      // 1 = Wurmloch statt Schwarzem Loch
+uniform float uThroat;
+uniform samplerCube uSky2;
 in vec2 vNdc;
 out vec4 fragColor;
 ${GLSL_NOISE}
@@ -69,10 +72,14 @@ void main() {
   vec3 col = vec3(0.0);
   float T = 1.0;
   bool captured = false;
+  bool through = false;
+  float minR = 1e9;
   for (int i = 0; i < 400; i++) {
     if (float(i) >= uMaxSteps) break;
     float r = length(p);
-    if (r < 1.0) { captured = true; break; }
+    minR = min(minR, r);
+    if (uWorm > 0.5 && r < uThroat) { through = true; break; }
+    if (uWorm < 0.5 && r < 1.0) { captured = true; break; }
     if (r > 70.0 && dot(p, v) > 0.0) break;
     float dt = clamp(0.045 * r, 0.01, 2.0);
     vec3 pp = p;
@@ -126,7 +133,8 @@ void main() {
     if (T < 0.02) break;
   }
   if (!captured && T > 0.02) {
-    vec3 sky = texture(uSky, v).rgb * uSkyGain;
+    vec3 sky = (through ? texture(uSky2, v).rgb * vec3(1.6, 1.3, 2.4) : texture(uSky, v).rgb) * uSkyGain;
+    if (uWorm > 0.5) sky += vec3(0.55, 0.65, 1.0) * exp(-max(minR - uThroat, 0.0) * 6.0) * 0.12 * (through ? 0.0 : 1.0);
     if (uComp.w > 0.0) {
       float cd = dot(v, uComp.xyz);
       if (cd > uComp.w) {
@@ -167,6 +175,9 @@ export function createBlackHole() {
     uCompColor: { value: new THREE.Color(0.7, 0.8, 1.0) },
     uFade: { value: 1 },
     uMaxSteps: { value: 260 },
+    uWorm: { value: 0 },
+    uThroat: { value: 2.5 },
+    uSky2: { value: null },
   };
   const mat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms,

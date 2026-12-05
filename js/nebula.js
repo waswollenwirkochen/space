@@ -55,6 +55,7 @@ uniform float uSteps;
 uniform float uBright;
 uniform float uFade;
 uniform vec2 uStarPx;
+uniform float uParam;   // Fortschritt für zeitabhängige Objekte (0..1)
 in vec3 vLocal;
 out vec4 fragColor;
 
@@ -328,6 +329,69 @@ vec4 sampleNeb(vec3 p) {
   float jet = smoothstep(0.0, -0.1, x) * exp(-rr * rr / 0.0005) * exp(x * 22.0);
   em += vec3(0.9, 0.95, 1.0) * jet * 1.5;
   ab = dust * 0.3;
+#elif SHAPE == 18
+  // Supernova: wachsende Explosionswolke (uParam 0..1 nach der Explosion)
+  float r = length(p);
+  float R = 0.08 + uParam * 0.85;
+  float hot = 1.0 - smoothstep(0.0, 0.35, uParam);
+  float shell = exp(-pow((r - R) / (0.04 + uParam * 0.12), 2.0));
+  float fil = smoothstep(0.82, 0.98, ridge(p / max(R, 0.1) * 1.8 + 3.0)) + 0.5 * smoothstep(0.86, 0.99, ridge(p / max(R, 0.1) * 3.6));
+  vec3 c = mix(vec3(1.0, 0.4, 0.2), vec3(0.85, 0.9, 1.0), hot);
+  em += c * shell * (0.6 + 2.2 * fil) * (1.0 + hot * 3.0) * smoothstep(0.0, 0.03, uParam);
+  em += vec3(0.4, 0.55, 1.0) * exp(-r * r / max(R * R * 0.25, 0.002)) * 0.5 * smoothstep(0.0, 0.05, uParam);
+  ab = shell * fil * 0.5;
+#elif SHAPE == 19
+  // Kilonova: zwei Neutronensterne verschmelzen (uParam < 0.5 Einspiralen, danach Explosion)
+  float ph = uParam;
+  vec3 axis = vec3(0.0, 1.0, 0.0);
+  if (ph < 0.5) {
+    float k = ph / 0.5;
+    float a = mix(0.45, 0.02, pow(k, 1.6));
+    float ang = 6.28318 * 22.0 * (1.0 - pow(1.0 - k, 0.375));
+    vec3 s1 = vec3(cos(ang), 0.0, sin(ang)) * a;
+    vec3 s2 = -s1;
+    em += vec3(0.8, 0.9, 1.0) * (exp(-dot(p - s1, p - s1) * 4000.0) + exp(-dot(p - s2, p - s2) * 4000.0)) * 30.0;
+    em += vec3(0.6, 0.7, 1.0) * (exp(-length(p - s1) * 30.0) + exp(-length(p - s2) * 30.0)) * 0.6;
+    // Gravitationswellen als Ringmuster in der Bahnebene
+    float rr = length(p.xz);
+    float wave = sin(rr * 40.0 - ang * 2.0 + atan(p.z, p.x) * 2.0) * 0.5 + 0.5;
+    em += vec3(0.35, 0.45, 1.0) * pow(wave, 6.0) * exp(-p.y * p.y * 60.0) * smoothstep(1.0, 0.1, rr) * 0.25 * (0.3 + k);
+  } else {
+    float k = (ph - 0.5) / 0.5;
+    float r = length(p);
+    float R = 0.05 + k * 0.75;
+    float cosA = abs(p.y) / max(r, 1e-3);
+    vec3 c = mix(vec3(1.0, 0.25, 0.12), vec3(0.4, 0.6, 1.0), smoothstep(0.4, 0.9, cosA));
+    float blob = smoothstep(R, R * 0.4, r) * (0.5 + 0.8 * fbm(p / max(R, 0.08) * 1.5 + uTime * 0.05));
+    em += c * blob * (2.5 - 1.8 * k);
+    float jet = exp(-(p.x * p.x + p.z * p.z) / (0.0004 + abs(p.y) * 0.002)) * smoothstep(1.0, 0.0, abs(p.y)) * (1.0 - k * 0.6);
+    em += vec3(0.85, 0.9, 1.0) * jet * 4.0;
+    em += vec3(1.0, 0.95, 0.9) * exp(-r * r * 300.0) * 4.0 * (1.0 - k);
+    ab = blob * 0.6;
+  }
+#elif SHAPE == 20
+  // Sonnensturm: Protuberanzbogen und koronaler Massenauswurf am Sonnenrand (Sonne bei x = -1.4, Radius 1)
+  vec3 sc = vec3(-1.4, 0.0, 0.0);
+  float rs = length(p - sc);
+  // Bogen: Halbkreis über dem Rand
+  vec3 q = p - vec3(-0.42, 0.0, 0.0);
+  float arc = abs(length(q.xy) - 0.28);
+  float tube = length(vec2(arc, q.z)) - 0.035;
+  float flow = 0.6 + 0.8 * n3(vec3(atan(q.y, q.x) * 3.0 - uTime * 0.2, q.z * 10.0, 0.0));
+  float prom = smoothstep(0.03, -0.02, tube) * step(-0.05, q.x + 0.05) * flow;
+  em += vec3(1.0, 0.32, 0.18) * prom * 5.0;
+  // CME: Blase, die nach außen wächst
+  float ph = fract(uTime * 0.025);
+  vec3 cc = vec3(-0.4 + ph * 1.4, 0.15, 0.0);
+  float R = 0.12 + ph * 0.7;
+  float sh = exp(-pow((length((p - cc) * vec3(1.0, 1.15, 1.0)) - R) / (0.03 + ph * 0.06), 2.0));
+  float rope = exp(-pow(length(p.yz - cc.yz) / (0.05 + ph * 0.1), 2.0)) * exp(-pow((p.x - cc.x) / (R * 0.5 + 0.02), 2.0));
+  em += vec3(1.0, 0.8, 0.65) * sh * (0.4 + fbm(p * 4.0)) * (1.0 - ph) * 0.7 * step(-0.45, p.x);
+  em += vec3(1.0, 0.45, 0.25) * rope * (1.0 - ph) * 0.9;
+  // Korona-Strahlen
+  float ang = atan(p.y - sc.y, p.x - sc.x);
+  em += vec3(1.0, 0.85, 0.7) * pow(n3(vec3(ang * 0.6, uTime * 0.004, 0.3)), 3.0) * exp(-(rs - 1.0) * 3.5) * step(1.0, rs) * 0.1;
+  ab = prom * 2.0;
 #endif
   // weicher Rand, damit die Würfelkanten nie sichtbar werden
   vec3 ap = abs(p);
@@ -387,7 +451,7 @@ void main() {
 }
 `;
 
-export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12, pulsar: 13, magnetar: 14, binary: 15, wr140: 16, comet: 17 };
+export const SHAPES = { pillars: 1, crab: 2, cliffs: 3, butterfly: 4, catseye: 5, helix: 6, orion: 7, horsehead: 8, ring: 9, darkcloud: 10, globules: 11, protostar: 12, pulsar: 13, magnetar: 14, binary: 15, wr140: 16, comet: 17, supernova: 18, kilonova: 19, cme: 20 };
 
 export function createNebula(shape, { star = null, starPulse = false, bright = 1, spikes = false } = {}) {
   const mat = new THREE.ShaderMaterial({
@@ -409,6 +473,7 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
       uBright: { value: bright },
       uFade: { value: 1 },
       uStarPx: { value: new THREE.Vector2(-1, -1) },
+      uParam: { value: 0 },
     },
     side: THREE.BackSide,
     blending: THREE.CustomBlending,
@@ -440,6 +505,7 @@ export function createNebula(shape, { star = null, starPulse = false, bright = 1
       mat.uniforms.uSteps.value = steps;
     },
     setFade(f) { mat.uniforms.uFade.value = f; },
+    setParam(v) { mat.uniforms.uParam.value = v; },
   };
 }
 
