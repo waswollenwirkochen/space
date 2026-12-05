@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Space – Reise durchs All</title>
+  <meta name="description" content="Endlose, realistische Reise durch die Sternenumgebung der Sonne – für den großen Bildschirm.">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud" class="hud">
+    <div class="hud-phase" id="hud-phase"></div>
+    <div class="hud-name" id="hud-name"></div>
+    <div class="hud-sub" id="hud-sub"></div>
+    <div class="hud-live" id="hud-live"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="controls" class="controls">
+    <button data-act="pause" title="Pause (Leertaste)">❚❚</button>
+    <button data-act="skip" title="Nächstes Ziel (N)">⏭</button>
+    <button data-act="fullscreen" title="Vollbild (F)">⛶</button>
+    <button data-act="menu" title="Menü (M)">☰</button>
+  </div>
+
+  <div id="menu" class="menu open">
+    <div class="panel">
+      <h1>Space</h1>
+      <p class="tagline">Eine endlose Reise durch die Sternenumgebung der Sonne</p>
+      <button id="start" class="start" disabled>Sternkarte wird geladen …</button>
+
+      <div class="settings">
+        <label>Tempo
+          <select data-key="tempo">
+            <option value="slow">Gemächlich</option>
+            <option value="normal">Normal</option>
+            <option value="fast">Zügig</option>
+          </select>
+        </label>
+        <label>Infos einblenden
+          <select data-key="hud">
+            <option value="auto">Bei Ankunft</option>
+            <option value="on">Immer</option>
+            <option value="off">Nie</option>
+          </select>
+        </label>
+        <label>Staubstreifen
+          <select data-key="dust">
+            <option value="off">Aus</option>
+            <option value="subtle">Subtil</option>
+            <option value="strong">Deutlich</option>
+          </select>
+        </label>
+        <label>Strahlen heller Sterne
+          <select data-key="spikes">
+            <option value="on">An</option>
+            <option value="off">Aus</option>
+          </select>
+        </label>
+        <label>Bildqualität
+          <select data-key="quality">
+            <option value="auto">Automatisch</option>
+            <option value="1">Volle Auflösung</option>
+            <option value="0.75">75 %</option>
+            <option value="0.5">50 % (schwacher Rechner)</option>
+          </select>
+        </label>
+      </div>
+
+      <details class="keys">
+        <summary>Tastatur</summary>
+        <p><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächstes Ziel ·
+           <kbd>I</kbd> Infos an/aus · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü</p>
+      </details>
+
+      <p class="credits">
+        Sterndaten: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG-Datenbank v4.1</a>
+        (CC BY-SA 4.0) – rund 109.000 Sterne mit echten Positionen, Helligkeiten und Farben.
+        Milchstraße und Nahansichten der Sterne sind künstlerische Näherungen.
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
