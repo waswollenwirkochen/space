@@ -209,7 +209,7 @@ function nextStop() {
 function updateJourney(dt) {
   if (!current) return;
   const st = current.stop;
-  const scaled = dt * (st.ownHud ? 1 : TEMPO[settings.tempo] * speedTweak * music.state.speed * (now < fxBoostUntil ? 2.2 : 1));
+  const scaled = dt * (st.ownHud || st.rawDt ? 1 : TEMPO[settings.tempo] * speedTweak * music.state.speed * (now < fxBoostUntil ? 2.2 : 1));
   current.t += scaled;
   const done = st.update(scaled, current.t, ctx);
   // Erinnerungstexte
@@ -392,6 +392,7 @@ document.querySelectorAll('.controls button').forEach((b) => b.addEventListener(
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'SELECT') return;
   const k = e.key.toLowerCase();
+  if (started && !menuOpen && current?.stop.onKey?.(k, e)) { e.preventDefault(); return; }
   if (k === 'f') act('fullscreen');
   else if (k === ' ') { e.preventDefault(); if (started) act('pause'); }
   else if (k === 'n') act('skip');
@@ -477,10 +478,12 @@ function renderScene() {
   u.uExposure.value = exposure * boost;
   u.uDie.value = st.die ?? 0;
   u.uLimit.value = st.limit ?? 6.2;
+  u.uExt.value = st.ext ?? 0;
+  if (st.zen) u.uZen.value.copy(st.zen);
   sky.setExposure((st.skyExposure ?? exposure) * boost);
   sky.setIntensity(st.skyIntensity ?? 0.11);
   // Beat: kurzer Zoom-Impuls
-  const fov = 55 - m.punch * 3.5;
+  const fov = (st.fov ?? 55) - m.punch * 3.5;
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); bgCam.fov = fov; bgCam.updateProjectionMatrix(); }
   if (!st.hideBg) renderer.render(bgScene, bgCam);
   renderer.render(fgScene, camera);

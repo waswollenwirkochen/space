@@ -68,6 +68,27 @@ void main() {
   vec3 rd = normalize(uRot * vec3(vNdc.x * uTanHalf * uAspect, vNdc.y * uTanHalf, -1.0));
   vec3 p = uCam;
   vec3 v = rd;
+  // Fernfeld: außerhalb von RF Schwarzschildradien wird die Ablenkung analytisch
+  // (schwaches Feld, 2 Rs / b) gerechnet, innen per Strahlverfolgung.
+  const float RF = 60.0;
+  float r0 = length(uCam);
+  bool farSky = false;
+  if (r0 > RF) {
+    float sc = dot(uCam, rd);
+    vec3 cl = uCam - rd * sc;
+    float bb = max(length(cl), 1e-6);
+    vec3 perp = cl / bb;
+    if (bb >= RF || sc > 0.0) {
+      float al = (1.0 - sc / r0) / bb;
+      v = normalize(rd * cos(al) - perp * sin(al));
+      farSky = true;
+    } else {
+      float tin = -sc - sqrt(RF * RF - bb * bb);
+      p = uCam + rd * tin;
+      float al = (sqrt(max(1.0 - bb * bb / (r0 * r0), 0.0)) - sqrt(max(1.0 - bb * bb / (RF * RF), 0.0))) / bb;
+      v = normalize(rd * cos(al) - perp * sin(al));
+    }
+  }
   float h2 = dot(cross(p, v), cross(p, v));
   vec3 col = vec3(0.0);
   float T = 1.0;
@@ -75,7 +96,7 @@ void main() {
   bool through = false;
   float minR = 1e9;
   for (int i = 0; i < 400; i++) {
-    if (float(i) >= uMaxSteps) break;
+    if (farSky || float(i) >= uMaxSteps) break;
     float r = length(p);
     minR = min(minR, r);
     if (uWorm > 0.5 && r < uThroat) { through = true; break; }
@@ -131,6 +152,15 @@ void main() {
       col += T * vec3(1.0, 0.95, 0.85) * k * dt * 2.5 / rr;
     }
     if (T < 0.02) break;
+  }
+  if (!captured && T > 0.02 && !farSky && r0 > RF) {
+    // restliche Ablenkung auf dem Weg nach draußen
+    float sc = dot(p, v);
+    vec3 cl = p - v * sc;
+    float bb = max(length(cl), 1e-6);
+    float rr = length(p);
+    float al = (1.0 - sc / rr) / bb;
+    v = normalize(v * cos(al) - (cl / bb) * sin(al));
   }
   if (!captured && T > 0.02) {
     vec3 sky = (through ? texture(uSky2, v).rgb * vec3(1.6, 1.3, 2.4) : texture(uSky, v).rgb) * uSkyGain;

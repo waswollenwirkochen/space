@@ -12,6 +12,8 @@ export const DEFAULTS = {
   bortle: '8',
   sound: 'off',
   volume: '0.5',
+  lapse: '300',     // Zeitraffer im Nachthimmel: Faktor gegenüber Echtzeit
+  hints: 'on',      // Hinweise auf Auf- und Untergänge
 };
 
 export const TEMPO = { slow: 0.6, normal: 1, fast: 1.8 };

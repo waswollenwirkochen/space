@@ -87,7 +87,8 @@ export function localSkyStop({ duration = 110 } = {}) {
       u.uBortle.value = b * (1 - lift) + lift;
       u.uHorizon.value = -lift * lift * 1.5;
       u.uGround.value = 1 - THREE.MathUtils.smoothstep(k, 0.88, 1.0);
-      this.limit = (7.8 - (b - 1) * 0.47) * (1 - lift) + 6.2 * lift;
+      // Grenzgröße wie mit bloßem Auge (Bortle 1 ≈ 7,0 mag, Bortle 8 ≈ 4,2 mag)
+      this.limit = (7.0 - (b - 1) * 0.35 - 1.6) * (1 - lift) + 6.2 * lift;
       this.skyIntensity = 0.17 * THREE.MathUtils.clamp((6 - b) / 4.5, 0, 1) * (1 - lift) + 0.11 * lift;
       // Blick: langsam von Südosten nach Südwesten, beim Abheben nach oben
       const az = (135 + k * 90) * D2R;

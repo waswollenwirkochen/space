@@ -21,6 +21,8 @@ uniform int uHideB;
 uniform float uHideFadeA;
 uniform float uHideFadeB;
 uniform float uDie;
+uniform vec3 uZen;
+uniform float uExt;
 out vec3 vColor;
 out float vAlpha;
 out float vQ;
@@ -32,6 +34,12 @@ void main() {
   float d = max(length(mv.xyz), 1e-12);
   float m = star.x + 5.0 * log2(d) * 0.30103 - 5.0;
   float flux = exp2(-1.328771 * (m - uLimit)) * uExposure;
+  if (uExt > 0.0) {
+    // Extinktion in der Erdatmosphäre: Sterne am Horizont werden schwächer
+    vec3 wd = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition);
+    float sa = dot(wd, uZen);
+    flux *= sa < -0.01 ? 0.0 : exp(-uExt * (1.0 / (max(sa, 0.0) + 0.06) - 1.0));
+  }
   if (gl_VertexID == uHideA) flux *= uHideFadeA;
   if (gl_VertexID == uHideB) flux *= uHideFadeB;
   if (uDie > 0.0) {
@@ -103,6 +111,8 @@ export function createStarfield(stars) {
       uHideFadeB: { value: 1 },
       uSpikes: { value: 1 },
       uDie: { value: 0 },
+      uZen: { value: new THREE.Vector3(0, 1, 0) },
+      uExt: { value: 0 },
     },
     blending: THREE.AdditiveBlending,
     depthTest: false,

@@ -1,13 +1,16 @@
 import { freeFlight } from './stops/freeflight.js';
 import { solarStops } from './stops/solarsystem.js';
-import { bhRealStops } from './stops/blackholes.js';
+import { bhApproachStops } from './stops/blackholes.js';
 import { localSkyStop } from './stops/localsky.js';
 import { earthNight } from './stops/earthnight.js';
+import { nightSkyStop } from './stops/nightsky.js';
+import { photoStops } from './stops/photo.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
 export const PACKAGES = [
   { id: 'home', mode: 'real', name: 'Himmel über Leipzig', desc: 'Der echte Sternhimmel von jetzt – erst mit, dann ohne Lichtverschmutzung. Dann heben wir ab, über die Erde bei Nacht hinaus zu den Sternen.', mins: 8, stops: [() => localSkyStop(), () => earthNight(), () => freeFlight({ duration: 240 })] },
+  { id: 'nightsky', mode: 'real', name: 'Nacht im Zeitraffer', desc: 'Der echte Himmel über Leipzig von der Abend- bis zur Morgendämmerung – mit Mond, Planeten und Hinweisen. Zum Umsehen ziehen.', mins: '∞', endless: true, stops: [() => nightSkyStop()] },
   { id: 'solar', mode: 'real', name: 'Sonnensystem', desc: 'Grand Tour von der Sonne bis Neptun – Planeten an ihren heutigen Positionen', mins: 12, stops: solarStops },
   { id: 'free', mode: 'real', name: 'Freier Sternflug', desc: 'Endlos von Stern zu Stern durch 109.000 echte Sterne', mins: '∞', stops: [() => freeFlight()], endless: true },
   { id: 'neighbors', mode: 'real', name: 'Nachbarsterne', desc: 'Alpha Centauri, Proxima, Barnards Stern, Sirius, Epsilon Eridani, Tau Ceti …', mins: 18, stops: [() => freeFlight({
@@ -21,7 +24,8 @@ export const PACKAGES = [
     route: ['Ain', 'Chamukuy', 'Prima Hyadum', 'Secunda Hyadum', 'θ1 Tau', 'Alcyone', 'Electra', 'Merope', 'Maia', 'Atlas', 'Pleione', 'Taygeta', 'Meleph', 'Asellus Borealis'],
     notes: ['Die Hyaden sind der nächste Sternhaufen – rund 150 Lichtjahre entfernt.', 'Die Plejaden sind erst etwa 100 Millionen Jahre alt – jung für Sterne.'],
   })] },
-  { id: 'bh-real', mode: 'real', name: 'Schwarze Löcher', desc: 'Gaia BH1, Gaia BH3, Cygnus X-1 – echte Lichtablenkung', mins: 4, stops: bhRealStops },
+  { id: 'bh-real', mode: 'real', name: 'Anflug auf ein Schwarzes Loch', desc: 'Aus der Ferne ist es nur ein Flimmern im Sternenhimmel – dann wächst der Schatten mit seinem Lichtring. Echte Lichtablenkung.', mins: 6, stops: bhApproachStops },
+  { id: 'photo-test', mode: 'real', name: 'Teleskopfoto (Test)', desc: 'Probe: das echte Hubble-Foto der Säulen der Schöpfung als räumliches Relief', mins: 2, stops: photoStops },
   { id: 'manual', mode: 'real', name: 'Selbst fliegen', desc: 'Steuern mit Tastatur oder Gamepad durch 109.000 echte Sterne', mins: '∞', endless: true, stops: [() => freeFlight({ id: 'manual', manual: true, title: 'Selbst fliegen', notes: ['W/S: Tempo · A/D oder Pfeile: lenken · Q/E: rollen'] })] },
 ];
 
