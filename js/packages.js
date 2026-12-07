@@ -4,7 +4,6 @@ import { bhApproachStops } from './stops/blackholes.js';
 import { localSkyStop } from './stops/localsky.js';
 import { earthNight } from './stops/earthnight.js';
 import { nightSkyStop } from './stops/nightsky.js';
-import { photoStops } from './stops/photo.js';
 
 // Reisepakete. Pakete ohne `stops` sind angekündigt, aber noch nicht gebaut.
 
@@ -25,7 +24,6 @@ export const PACKAGES = [
     notes: ['Die Hyaden sind der nächste Sternhaufen – rund 150 Lichtjahre entfernt.', 'Die Plejaden sind erst etwa 100 Millionen Jahre alt – jung für Sterne.'],
   })] },
   { id: 'bh-real', mode: 'real', name: 'Anflug auf ein Schwarzes Loch', desc: 'Aus der Ferne ist es nur ein Flimmern im Sternenhimmel – dann wächst der Schatten mit seinem Lichtring. Echte Lichtablenkung.', mins: 6, stops: bhApproachStops },
-  { id: 'photo-test', mode: 'real', name: 'Teleskopfoto (Test)', desc: 'Probe: das echte Hubble-Foto der Säulen der Schöpfung als räumliches Relief', mins: 2, stops: photoStops },
   { id: 'manual', mode: 'real', name: 'Selbst fliegen', desc: 'Steuern mit Tastatur oder Gamepad durch 109.000 echte Sterne', mins: '∞', endless: true, stops: [() => freeFlight({ id: 'manual', manual: true, title: 'Selbst fliegen', notes: ['W/S: Tempo · A/D oder Pfeile: lenken · Q/E: rollen'] })] },
 ];
 

@@ -8,20 +8,31 @@ const V = THREE.Vector3;
 
 // ---------------------------------------------------------------- Erde bei Nacht (echte Nachtlichter)
 function earthNight() {
+  const LAT = 51.34, LON = 12.37; // Leipzig
+  let Lw = new V();
   return systemStop({
-    id: 'earth-night', focus: 'earth', also: ['moon'], title: 'Erde bei Nacht', sub: 'aus 400 km Höhe – so hoch fliegt die ISS',
-    notes: ['Die Lichter sind Städte – das Bild stammt aus echten Satellitenaufnahmen der Nacht.', 'Die ISS umrundet die Erde alle 90 Minuten – 16 Sonnenaufgänge am Tag.'],
-    duration: 85, exposure: 0.9,
+    id: 'earth-night', focus: 'earth', also: ['moon'], title: 'Europa bei Nacht', sub: 'Leipzig in der Mitte · Foto: NASA Black Marble',
+    notes: ['Die Lichter sind echte Satellitenaufnahmen der Nacht – jeder helle Punkt ist eine Stadt.', 'Die Lichtglocke über Leipzig, die vom Boden aus die Sterne verschluckt, ist von hier oben nur ein kleiner Fleck.'],
+    duration: 80, exposure: 0.9,
     special(k, t, c) {
-      // tief über der Nachtseite, Richtung Nordpol fliegend
+      // Leipzig liegt kurz vor Mitternacht auf der Nachtseite
       const anti = c.sunDir.clone().negate();
-      const side = new V().crossVectors(c.pole, anti).normalize();
-      const lat = 0.75 + k * 0.35;
-      const lon = -0.5 + k * 0.4;
-      const radial = anti.clone().multiplyScalar(Math.cos(lat) * Math.cos(lon)).addScaledVector(side, Math.cos(lat) * Math.sin(lon)).addScaledVector(c.pole, Math.sin(lat)).normalize();
-      c.camPos.copy(radial).multiplyScalar(c.R * 1.063);
-      const fwd = c.pole.clone().sub(radial.clone().multiplyScalar(c.pole.dot(radial))).normalize();
-      return { target: c.camPos.clone().addScaledVector(fwd, c.R * 0.6).addScaledVector(radial, -c.R * 0.12), up: radial };
+      const eq = anti.clone().addScaledVector(c.pole, -anti.dot(c.pole)).normalize();
+      const h = 0.18 - k * 0.12; // Stundenwinkel: die Erde dreht sich langsam weiter
+      eq.applyAxisAngle(c.pole, h);
+      const la = LAT * Math.PI / 180;
+      Lw = c.pole.clone().multiplyScalar(Math.sin(la)).addScaledVector(eq, Math.cos(la)).normalize();
+      // Kamera etwas südlich und westlich über Europa, langsam sinkend (8.300 → 4.500 km)
+      const dist = 2.3 - 0.6 * (k * k * (3 - 2 * k));
+      const side = new V().crossVectors(c.pole, Lw).normalize();
+      const camDir = Lw.clone().applyAxisAngle(side, 0.16).applyAxisAngle(c.pole, -0.05 + k * 0.1).normalize();
+      c.camPos.copy(camDir).multiplyScalar(c.R * dist);
+      const target = Lw.clone().multiplyScalar(c.R).addScaledVector(c.pole, c.R * 0.05);
+      return { target, up: c.pole };
+    },
+    postSpin(bodies) {
+      const earth = bodies.find((b) => b.name === 'earth');
+      if (earth) earth.spinToward(earth.localDir(LAT, LON), Lw);
     },
   });
 }

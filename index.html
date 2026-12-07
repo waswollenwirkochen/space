@@ -30,7 +30,6 @@
   <div id="controls" class="controls">
     <button data-act="pause" title="Pause (Leertaste)">❚❚</button>
     <button data-act="skip" title="Nächstes Ziel (N)">⏭</button>
-    <button data-act="photo" title="Bild in 4K speichern (P)">◉</button>
     <button data-act="fullscreen" title="Vollbild (F)">⛶</button>
     <button data-act="menu" title="Menü (M)">☰</button>
   </div>
@@ -61,8 +60,8 @@
         <button id="guest-toggle">Gästemodus starten</button>
         <span id="guest-status" class="music-status"></span>
       </div>
-      <div class="music-row">
-        <span class="music-label">Nachthimmel</span>
+      <div class="music-row" id="nightsky-row" hidden>
+        <span class="music-label">Zeitraffer</span>
         <select data-key="lapse" class="music-select" title="Zeitraffer">
           <option value="1">Echtzeit</option>
           <option value="2">2-fach · 1 h = 30 min</option>
@@ -162,14 +161,14 @@
           </label>
         </div>
         <p class="keys"><kbd>F</kbd> Vollbild · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächste Station ·
-           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü · <kbd>G</kbd> QR-Code ein/aus · <kbd>K</kbd> Kino-Modus · <kbd>P</kbd> 4K-Bild<br>Selbst fliegen: <kbd>W</kbd>/<kbd>S</kbd> Tempo · <kbd>A</kbd>/<kbd>D</kbd> bzw. Pfeile lenken · <kbd>Q</kbd>/<kbd>E</kbd> rollen · Gamepad geht auch</p>
+           <kbd>I</kbd> Infos · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd>/<kbd>Esc</kbd> Menü · <kbd>G</kbd> QR-Code ein/aus · <kbd>K</kbd> Kino-Modus<br>Selbst fliegen: <kbd>W</kbd>/<kbd>S</kbd> Tempo · <kbd>A</kbd>/<kbd>D</kbd> bzw. Pfeile lenken · <kbd>Q</kbd>/<kbd>E</kbd> rollen · Gamepad geht auch</p>
       </details>
 
       <p class="credits">
         Sterndaten: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG-Datenbank v4.1</a> (CC BY-SA 4.0).
         Planetentexturen: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0) und NASA.
+        Erde bei Nacht: <a href="https://earthobservatory.nasa.gov/features/NightLights" target="_blank" rel="noopener">NASA Black Marble</a>.
         Milchstraße: <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a> (CC BY 4.0).
-        Säulen der Schöpfung: <a href="https://esahubble.org/images/heic1501a/" target="_blank" rel="noopener">NASA, ESA/Hubble und das Hubble Heritage Team</a> (CC BY 4.0).
       </p>
     </div>
   </div>

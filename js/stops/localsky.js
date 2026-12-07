@@ -65,6 +65,17 @@ export function localSkyStop({ duration = 110 } = {}) {
       const N = equToScene(-Math.sin(phi) * Math.cos(lst), -Math.sin(phi) * Math.sin(lst), Math.cos(phi));
       const E = new THREE.Vector3().crossVectors(N, Z).normalize();
       basis = { Z, N, E };
+      // Wo steht die Milchstraße gerade am schönsten? Galaktische Ebene abtasten,
+      // Richtung Zentrum heller, und eine gute Höhe über dem Horizont bevorzugen.
+      let best = -1;
+      for (let l = 0; l < 360; l += 3) {
+        const lr = l * D2R;
+        const d = new THREE.Vector3(Math.cos(lr), 0, -Math.sin(lr));
+        const alt = Math.asin(d.dot(Z));
+        const w = (0.35 + Math.pow(Math.cos(lr / 2), 2)) * THREE.MathUtils.smoothstep(alt, 8 * D2R, 35 * D2R) * (1 - 0.5 * THREE.MathUtils.smoothstep(alt, 60 * D2R, 85 * D2R));
+        if (w > best) { best = w; this.mwAz = Math.atan2(d.dot(E), d.dot(N)); this.mwAlt = alt; }
+      }
+      if (best <= 0) { this.mwAz = 200 * D2R; this.mwAlt = 25 * D2R; }
       mesh = new THREE.Mesh(new THREE.SphereGeometry(5, 96, 48), new THREE.ShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment,
         uniforms: { uZ: { value: Z }, uN: { value: N }, uE: { value: E }, uBortle: { value: 8 }, uHorizon: { value: 0 }, uGround: { value: 1 } },
@@ -89,10 +100,14 @@ export function localSkyStop({ duration = 110 } = {}) {
       u.uGround.value = 1 - THREE.MathUtils.smoothstep(k, 0.88, 1.0);
       // Grenzgröße wie mit bloßem Auge (Bortle 1 ≈ 7,0 mag, Bortle 8 ≈ 4,2 mag)
       this.limit = (7.0 - (b - 1) * 0.35 - 1.6) * (1 - lift) + 6.2 * lift;
-      this.skyIntensity = 0.17 * THREE.MathUtils.clamp((6 - b) / 4.5, 0, 1) * (1 - lift) + 0.11 * lift;
-      // Blick: langsam von Südosten nach Südwesten, beim Abheben nach oben
-      const az = (135 + k * 90) * D2R;
-      const alt = (22 + lift * 50) * D2R;
+      this.skyIntensity = 0.5 * Math.pow(THREE.MathUtils.clamp((6 - b) / 5, 0, 1), 1.5) * (1 - lift) + 0.11 * lift;
+      // Blick: erst über die Stadt, dann dorthin, wo die Milchstraße steht; beim Abheben nach oben
+      const az0 = (135 + k * 40) * D2R;
+      const turn = THREE.MathUtils.smoothstep(k, 0.2, 0.42);
+      let da = Math.atan2(Math.sin(this.mwAz - az0), Math.cos(this.mwAz - az0));
+      const az = az0 + da * turn + (k - 0.42) * 0.25 * turn;
+      const mwAlt = THREE.MathUtils.clamp(this.mwAlt, 18 * D2R, 55 * D2R);
+      const alt = (22 * D2R) * (1 - turn) + mwAlt * turn + lift * 50 * D2R * (1 - turn * 0.5);
       const dir = N.clone().multiplyScalar(Math.cos(alt) * Math.cos(az)).addScaledVector(E, Math.cos(alt) * Math.sin(az)).addScaledVector(Z, Math.sin(alt));
       const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), dir, Z);
       ctx.camera.quaternion.setFromRotationMatrix(m);

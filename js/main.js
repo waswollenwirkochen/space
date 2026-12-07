@@ -244,6 +244,8 @@ function renderMenu() {
     if (p.ready) b.addEventListener('click', () => { selected = p.id; settings.pkg = selected; saveSettings(settings); renderMenu(); });
     list.appendChild(b);
   }
+  // Einstellungen, die nur für „Nacht im Zeitraffer“ gelten, nur dort zeigen
+  $('#nightsky-row').hidden = selected !== 'nightsky';
   const btn = $('#start');
   if (!ctx || !ctx.stars) btn.textContent = 'Sternkarte wird geladen …';
   else btn.textContent = started ? 'Stattdessen dieses Paket' : 'Reise starten';
@@ -366,7 +368,6 @@ function act(a) {
     if (current.stop.skip) { current.stop.skip(); toast('Neues Ziel'); } else { nextStop(); toast('Weiter zur nächsten Station'); }
   }
   if (a === 'fullscreen') fullscreen();
-  if (a === 'photo') saveWallpaper();
   if (a === 'cinema') {
     settings.cinema = settings.cinema === 'on' ? 'off' : 'on';
     saveSettings(settings);
@@ -402,7 +403,6 @@ window.addEventListener('keydown', (e) => {
   else if ((k === 'm' || k === 'escape') && started) act('menu');
   else if (k === 'g') guests.toggleCard();
   else if (k === 'k') act('cinema');
-  else if (k === 'p') act('photo');
 });
 
 let controlsTimer = 0;
@@ -491,31 +491,6 @@ function renderScene() {
     warp.set(lastFlash, now, camera.aspect, currentPkg?.mode === 'fantasy' ? 1 : 0);
     renderer.render(warp.scene, warp.cam);
   }
-}
-
-// --- Wallpaper: aktuelles Bild in 4K speichern ----------------------------------
-function saveWallpaper() {
-  if (!current) return;
-  const W = 3840, H = 2160;
-  const prev = { px: pxRatio, w: window.innerWidth, h: window.innerHeight };
-  renderer.setPixelRatio(1);
-  renderer.setSize(W, H, false);
-  for (const c of [camera, bgCam]) { c.aspect = W / H; c.updateProjectionMatrix(); }
-  pxRatio = H / 1080;
-  starfield.material.uniforms.uPx.value = pxRatio;
-  starfield.material.uniforms.uMaxSize.value = Math.min(maxPoint, 150 * pxRatio);
-  sky.setPx(pxRatio);
-  renderer.clear();
-  renderScene();
-  renderer.domElement.toBlob((blob) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `space-${(current.stop.title || 'bild').replace(/[^\wäöüÄÖÜß -]/g, '').replace(/\s+/g, '-')}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  }, 'image/png');
-  applySize();
-  toast('Bild in 4K gespeichert');
 }
 
 // --- Sleep-Timer ------------------------------------------------------------------

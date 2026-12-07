@@ -391,7 +391,7 @@ export function nightSkyStop() {
       const moonPen = illum * tw(Math.sin(mAlt) * 2, 0, 1) * (1.6 - bortle * 0.12);
       const nelm = Math.min(NELM[bortle], twCap) - Math.max(moonPen, 0);
       this.limit = nelm - 1.6;
-      this.skyIntensity = 0.2 * tw((nelm - 5.0) / 1.8, 0, 1);
+      this.skyIntensity = 0.5 * Math.pow(tw((nelm - 5.0) / 2.0, 0, 1), 1.5);
       plan.material.uniforms.uLimit.value = this.limit;
       plan.material.uniforms.uPx.value = ctx.px();
       plan.material.uniforms.uZ.value.copy(b.Z);

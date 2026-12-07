@@ -66,7 +66,7 @@ function makeBody(name) {
 }
 
 // Grundgerüst einer Station im Sonnensystem
-export function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false, marker = null, id = null, extra = null }) {
+export function systemStop({ focus, also = [], title, sub, notes = [], duration = 60, path, exposure = 0.55, special = null, liveSun = false, marker = null, id = null, extra = null, postSpin = null }) {
   const jd = julianDay();
   let bodies = [], sun, origin, sunRel, mark = null;
   const camPos = new V(), tmp = new V(), tangent = new V();
@@ -76,6 +76,7 @@ export function systemStop({ focus, also = [], title, sub, notes = [], duration 
     title, sub, notes, duration,
     bgPos: new V(0, 0, 0), // Sternhimmel von der Sonne aus
     exposure,
+    postSpin,
 
     init(ctx) {
       origin = focus === 'sun' ? new V() : helio(focus, jd);
@@ -137,11 +138,20 @@ export function systemStop({ focus, also = [], title, sub, notes = [], duration 
         if (b.name === 'earth') b.setCloudShift(t * 0.0006);
         b.update();
       }
+      this.postSpin?.(bodies, { camPos, R, pole, sunDir });
 
       if (mark) mark.update(ctx.camera, 26, marker(k));
       // Sonne (immer sichtbar, Blendung des Sternhimmels)
       tmp.copy(sunRel).sub(camPos);
       sun.update(tmp, SUN_R, [1, 0.96, 0.88], ctx.camera, ctx.viewH, ctx.time, 3.3, 1);
+      // Sonne hinter dem Planeten? Dann auch keinen Lichthof zeichnen
+      if (focus !== 'sun') {
+        const bc = bodies[0].group.position, dS0 = tmp.length();
+        const rd = tmp.clone().divideScalar(dS0), oc = camPos.clone().sub(bc);
+        const bq = oc.dot(rd), cq = oc.lengthSq() - R * R * 0.995;
+        const disc = bq * bq - cq;
+        sun.mesh.visible = !(disc > 0 && -bq - Math.sqrt(disc) > 0 && -bq - Math.sqrt(disc) < dS0);
+      }
       const dS = tmp.length();
       const app = SUN_R / dS;
       const inView = THREE.MathUtils.smoothstep(tmp.dot(ctx.camera.getWorldDirection(new V())) / dS, -0.1, 0.7);

@@ -111,7 +111,7 @@ void main() {
   col = mix(col, vec3(0.95) * diff * 1.25, c * 0.9);
   if (uHasNight > 0.5) {
     vec3 lights = pow(texture(uNight, vUv).rgb, vec3(2.2));
-    col += lights * vec3(1.0, 0.85, 0.6) * smoothstep(0.05, -0.2, ndl) * 2.2 * (1.0 - c * 0.8);
+    col += lights * vec3(1.0, 0.95, 0.88) * smoothstep(0.05, -0.2, ndl) * 1.8 * (1.0 - c * 0.7);
     if (uStorm > 0.0) {
       vec2 cell = floor(vUv * vec2(260.0, 130.0));
       float slot = floor(uTime * 4.0);
@@ -260,6 +260,18 @@ export function createBody({
   let spin = 0;
   return {
     group, radius, pole: pole.clone().normalize(), uniforms,
+    // Richtung eines Punktes (Breite/Länge in Grad) im Koordinatensystem der Kugel
+    localDir(lat, lon) {
+      const la = lat * Math.PI / 180, ph = (lon + 180) * Math.PI / 180;
+      return new THREE.Vector3(-Math.cos(ph) * Math.cos(la), Math.sin(la), Math.sin(ph) * Math.cos(la));
+    },
+    // Drehung so wählen, dass der Punkt local in Weltrichtung world zeigt
+    spinToward(local, world) {
+      const d = world.clone().applyQuaternion(qPole.clone().invert());
+      const ang = (v) => Math.atan2(-v.z, v.x);
+      this.setSpin(ang(d) - ang(local));
+    },
+    surfaceDir(lat, lon) { return this.localDir(lat, lon).applyQuaternion(sphere.quaternion); },
     setSpin(a) {
       spin = a;
       sphere.quaternion.copy(qPole).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a));
