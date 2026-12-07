@@ -9,7 +9,7 @@ import { GLSL_NOISE } from '../noise.js';
 
 const LAT = 51.34, LON = 12.37;
 const D2R = Math.PI / 180;
-const LAPSES = [1, 10, 60, 300, 1200];
+const LAPSES = [1, 2, 3, 5, 10, 30, 60, 300, 1200];
 const R_SKY = 4;
 
 // Grenzgröße mit bloßem Auge je Bortle-Klasse
@@ -230,7 +230,7 @@ export function nightSkyStop() {
   let onDown, onMove, onUp, onWheel;
   const settingsRef = { ctx: null };
 
-  function lapse() { return parseFloat(settingsRef.ctx.settings.lapse || '300'); }
+  function lapse() { return parseFloat(settingsRef.ctx.settings.lapse || '5'); }
 
   function el(cls, html = '') {
     const e = document.createElement('div'); e.className = cls; e.innerHTML = html; overlay.appendChild(e); return e;
@@ -442,18 +442,18 @@ export function nightSkyStop() {
       if (!hint && queue.length) {
         hint = { ...queue.shift(), until: ctx.time + 9 };
         if (hint.o) hint.time = sim;
-        if (auto && hint.o && altOf(hint.o.dir, b) > 2 * D2R) focus = { o: hint.o, until: ctx.time + 14 };
+        if (auto && hint.o && altOf(hint.o.dir, b) > 2 * D2R) focus = { o: hint.o, until: ctx.time + 30 };
       }
       if (hint && ctx.time > hint.until) hint = null;
       if (auto) {
         if (focus && ctx.time < focus.until) {
           const fa = azOf(focus.o.dir, b), fl = Math.max(altOf(focus.o.dir, b), 8 * D2R);
           let da = Math.atan2(Math.sin(fa - az), Math.cos(fa - az));
-          az += da * (1 - Math.exp(-dt * 0.8));
-          alt += (Math.min(fl + 6 * D2R, 60 * D2R) - alt) * (1 - Math.exp(-dt * 0.8));
+          az += da * (1 - Math.exp(-dt * 0.35));
+          alt += (Math.min(fl + 6 * D2R, 60 * D2R) - alt) * (1 - Math.exp(-dt * 0.35));
         } else {
           focus = null;
-          az += dt * 0.012;
+          az += dt * 0.0042; // eine volle Runde in rund 25 Minuten
           alt += (24 * D2R - alt) * (1 - Math.exp(-dt * 0.3));
         }
       }

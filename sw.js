@@ -1,5 +1,5 @@
 // Offline-Cache: App und Sternkarte funktionieren auch ohne Internet.
-const CACHE = 'space-v15';
+const CACHE = 'space-v16';
 const FILES = [
   './',
   './index.html',
